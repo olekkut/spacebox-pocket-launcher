@@ -89,33 +89,42 @@ open class ButtonDrawable(context: Context, tone: Tone, private val arrow: Arrow
         if (caret) sheet.caret?.let { canvas.drawBitmap(it, null, caretBox, sprite) }
     }
 
+    /**
+     * Spacebox's buttons: a flat face with a thin border, gold round it when lit, and a small chevron for one that goes
+     * on or back, where Factorio's had pointed ends.
+     */
     protected open fun drawPlain(canvas: Canvas) {
-        val path = outline(TIP * density)
         val lit = hovered && !pressed && enabled
-        // Grey turns orange when lit or pressed, as the game's does.
-        val shown = if ((pressed || lit) && tone == Tone.GREY) Tone.ORANGE else tone
-        canvas.drawPath(path, glow(shown.face, lit))
         paint.shader = null
+        paint.style = Paint.Style.FILL
         paint.color = when {
-            tone == Tone.GREY -> shown.face
-            pressed -> darken(tone.face)
+            pressed -> tone.dark
             lit -> tone.light
             else -> tone.face
         }
-        canvas.drawPath(path, paint)
-        canvas.save()
-        canvas.clipPath(path)
-        paint.shader = sides
         canvas.drawRect(face, paint)
-        paint.shader = null
-        val line = 2 * density
-        paint.color = if (pressed) shown.dark else shown.light
-        canvas.drawRect(face.left, face.top, face.right, face.top + line, paint)
-        paint.color = SHADOW
-        canvas.drawRect(face.left, face.bottom - line * 0.75f, face.right, face.bottom, paint)
-        canvas.restore()
+        val line = 1.5f * density
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = line
+        paint.color = if (lit || pressed) tone.glow else BORDER
+        canvas.drawRect(face.left + line / 2, face.top + line / 2, face.right - line / 2, face.bottom - line / 2, paint)
+        paint.style = Paint.Style.FILL
+        if (arrow != Arrow.NONE) {
+            val s = 4.5f * density
+            val x = if (arrow == Arrow.RIGHT) face.right - 11 * density else face.left + 11 * density
+            val dir = if (arrow == Arrow.RIGHT) 1 else -1
+            outline.rewind()
+            outline.moveTo(x - dir * s / 2, face.centerY() - s)
+            outline.lineTo(x + dir * s / 2, face.centerY())
+            outline.lineTo(x - dir * s / 2, face.centerY() + s)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2 * density
+            paint.color = tone.text
+            canvas.drawPath(outline, paint)
+            paint.style = Paint.Style.FILL
+        }
         if (caret) {
-            paint.color = 0xFF1E1E1E.toInt()
+            paint.color = tone.text
             canvas.drawPath(caretPath, paint)
         }
     }
@@ -132,16 +141,23 @@ open class ButtonDrawable(context: Context, tone: Tone, private val arrow: Arrow
         const val MARGIN = 3f   // dp round the face, for the glow
         const val TIP = 12f     // dp an arrow tip sticks out
         private const val SIDE = 0x88000000.toInt()
+        private const val BORDER = 0xFF394155.toInt()
         private const val SHADOW = 0xCC000000.toInt()
         private const val DARKEN = 0.82f
     }
 }
 
-/** A Factorio button. Its size includes the [ButtonDrawable.MARGIN] glow round the face. */
+/** A launcher button. Its size includes the [ButtonDrawable.MARGIN] round the face. */
 open class FButton(context: Context, label: CharSequence, tone: Tone = Tone.GREY, arrow: Arrow = Arrow.NONE,
                    size: Float = 16f) : Button(context) {
     protected val bevel = ButtonDrawable(context, tone, arrow)
-    var tone by bevel::tone
+    /** Its label takes the tone's colour: light on a dark button, dark on a gold one. */
+    var tone: Tone
+        get() = bevel.tone
+        set(value) {
+            bevel.tone = value
+            setTextColor(if (isEnabled) value.text else Factorio.FAINT)
+        }
     /** A dropdown's caret on its right: a list, or a picker, behind it. */
     var caret by bevel::caret
 
@@ -153,7 +169,7 @@ open class FButton(context: Context, label: CharSequence, tone: Tone = Tone.GREY
         minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
         includeFontPadding = false
         gravity = Gravity.CENTER
-        setTextColor(Color.BLACK)
+        setTextColor(tone.text)
         typeface = Factorio.font(context, if (tone == Tone.GREY) 600 else 700)
         textSize = size
         val side = context.dpi(16)
@@ -163,9 +179,8 @@ open class FButton(context: Context, label: CharSequence, tone: Tone = Tone.GREY
 
     override fun setEnabled(enabled: Boolean) {
         super.setEnabled(enabled)
-        val sprites = GuiSprites.get(context) != null
-        alpha = if (enabled || sprites) 1f else 0.45f
-        setTextColor(if (enabled || !sprites) Color.BLACK else 0xFFB3B3B3.toInt())
+        alpha = if (enabled) 1f else 0.5f
+        setTextColor(if (enabled) tone.text else Factorio.FAINT)
     }
 }
 
@@ -198,7 +213,7 @@ private class CheckDrawable(context: Context) : ButtonDrawable(context, Tone.GRE
     private val checked get() = android.R.attr.state_checked in state
     private val tick = Path()
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.BLACK
+        color = Factorio.HEADING
         style = Paint.Style.STROKE
         strokeWidth = 3.2f * density
         strokeCap = Paint.Cap.SQUARE

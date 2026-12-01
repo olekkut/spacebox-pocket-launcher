@@ -51,8 +51,8 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     private val settings = Settings(launcher)
     private val paths = Paths(launcher)
     private val x11 = X11Prefs(launcher)
-    private val note = label(launcher, "Resolution, sprites, graphics, detailed logs and fast start change when " +
-                             "Factorio next starts.", 13f, Factorio.MUTED)
+    private val note = label(launcher, "Resolution, driver and detailed logs change when Spacebox next starts.",
+                             13f, Factorio.MUTED)
     private val fastStart = label(launcher, FAST_START, 15f)
     private val shareResultsLabel = label(launcher, "", 15f)
     private val driverDownloadsLabel = label(launcher, "", 15f)
@@ -106,10 +106,8 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     }
     // Up by the title, out of the bar below: on a narrow phone the bar has no room for it.
     private val credit = row(launcher) {
-        add(label(launcher, "Spacebox Pocket ${launcher.appVersion()} · GPL-3.0 · based on ", 13f, Factorio.FAINT))
-        add(link(launcher, "Pocket Foundry", WEBSITE, 13f))
-        add(label(launcher, " · ", 13f, Factorio.FAINT))
-        add(link(launcher, "GitHub", GITHUB, 13f))
+        add(label(launcher, "${launcher.appVersion()} · GPL-3.0 · from ", 13f, Factorio.FAINT))
+        add(link(launcher, "Pocket Foundry", GITHUB, 13f))
     }
     private val importAgain = button(launcher, "Import game", size = 15f, onClick = launcher::pickGame)
     // Its name where the dropdowns beside it have theirs.
@@ -141,10 +139,13 @@ class SettingsScreen(private val launcher: LauncherActivity) {
         })
     }
 
-    private fun header() = row(launcher) {
-        add(heading(launcher, "Settings"), width = 0, weight = 1f)
-        add(note, end = 4)
-        add(credit, end = 4)
+    /** The title with the credit beside it, the note under: the pixel font is too wide for all three on one line. */
+    private fun header() = column(launcher, gap = 4) {
+        add(row(launcher) {
+            add(heading(launcher, "Settings"), width = 0, weight = 1f)
+            add(credit, end = 4)
+        })
+        add(note)
     }
 
     private fun open(tab: Int) {
@@ -155,8 +156,7 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     private fun graphicsPage() = page(
         dropdownSetting("Resolution", resolution),
         setting("Frame rate", frameRate),
-        dropdownSetting("Sprite quality", sprites),
-        setting("Graphics", graphics),
+        // Sprite quality and Light graphics are Factorio's own settings: Spacebox keeps its graphics in its Options.
         setting("Driver", driver, CONTROL_WIDTH, CONTROL_HEIGHT))
 
     private fun interfacePage() = page(
@@ -164,29 +164,20 @@ class SettingsScreen(private val launcher: LauncherActivity) {
         setting(overlayLabel, FrameLayout(launcher).apply { add(overlayChange, WRAP, 40, Gravity.END) }),
         checkSetting("Pause in background", settings.pauseInBackground) { settings.pauseInBackground = it })
 
+    // Spacebox plays with mouse and keys (Session): the gamepad mode and its buttons aren't offered.
     private fun controlsPage() = page(
-        setting("Controls", controls),
         setting("Touch", touch),
         trackpadSpeedRow,
         dropdownSetting("Long press", longPress),
         checkSetting("Vibration", settings.vibration) { settings.vibration = it },
-        setting("Controller buttons", controllerButtons),
         setting("Layout", FrameLayout(launcher).apply { add(editLayout, WRAP, 40, Gravity.END) }))
 
+    // Fast start keeps Factorio's sprite atlas, and results are never sent from this fork (Reports): neither is here.
     private fun otherPage() = page(
-        setting(fastStart, checkBox(launcher, settings.fastStart) {
-            settings.fastStart = it
-            if (!it) paths.atlasCache.delete()
-            showFastStart()
-        }, controlHeight = CONTROL_HEIGHT),
         setting(label(launcher, "", 15f).apply { text = withNote("Fast CPU", "warmer, more battery", Factorio.FAINT) },
                 checkBox(launcher, settings.fastCpu) { settings.fastCpu = it }, controlHeight = CONTROL_HEIGHT),
         checkSetting("Detailed logs", settings.detailedLogs) { settings.detailedLogs = it },
-        setting(driverDownloadsLabel, driverDownloads, controlHeight = CONTROL_HEIGHT),
-        setting(shareResultsLabel, shareResults, controlHeight = CONTROL_HEIGHT),
-        setting("Privacy", link(launcher, "What's sent and kept", Reports.PRIVACY, 15f).apply {
-            gravity = Gravity.CENTER_VERTICAL
-        }, controlHeight = CONTROL_HEIGHT))
+        setting(driverDownloadsLabel, driverDownloads, controlHeight = CONTROL_HEIGHT))
 
     /** The id is what a player quotes to have their results deleted. */
     /** What turning them on is doing, while it is: the list comes 6 or 7 s later. */

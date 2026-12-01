@@ -125,8 +125,9 @@ class HomeScreen(private val launcher: LauncherActivity) {
         for (b in listOf(continueSave, mainMenu, settings)) b.isEnabled = idle
         for (b in listOf(resume, quit)) b.isEnabled = idle && Session.live
         card.update(save, inGame)
-        recent.shown = !inGame
-        inGameGap.shown = inGame
+        // Spacebox keeps its worlds inside the game (its Play -> Select World): Factorio's save list has none to show.
+        recent.shown = false
+        inGameGap.shown = true
         if (!inGame) showRecent(Saves.all(paths).drop(1), idle)
 
         val ending = Session.lastGame?.takeIf { error == null && !inGame }
@@ -135,7 +136,7 @@ class HomeScreen(private val launcher: LauncherActivity) {
             when {
                 it.noWindow -> driverDidntStart(it.driver)
                 it.failure != null -> driverFailed(it)
-                else -> it.gameError ?: "Factorio stopped unexpectedly (${exit.status}). See Logs."
+                else -> it.gameError ?: "Spacebox stopped unexpectedly (${exit.status}). See Logs."
             }
         }
         report.shown = ending?.failure != null || ending?.closedBy != null
@@ -206,7 +207,7 @@ class HomeScreen(private val launcher: LauncherActivity) {
             host.close()
             Session.quit()
         }
-        host.show("Quit Factorio?", 440, "Cancel", quit) {
+        host.show("Quit Spacebox?", 440, "Cancel", quit) {
             add(stack(launcher, Frame.SHALLOW, padding = 12, gap = 6) {
                 add(label(launcher, save?.let { "Last saved " + savedAgo(it) } ?: "Nothing has been saved yet.", 16f, weight = 600))
                 add(label(launcher, if (save != null) "Anything after that is lost." else "This game's progress is lost.", 14f, Factorio.MUTED))

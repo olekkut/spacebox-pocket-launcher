@@ -74,20 +74,23 @@ private class FramedDrawable(context: Context, private val frame: Frame) : Plain
         if (frame != Frame.PANEL) shade = LinearGradient(0f, inner.top, 0f, inner.top + depth, 0x99000000.toInt(), 0, Shader.TileMode.CLAMP)
     }
 
+    /** Spacebox's frames: a flat fill and a thin line round it, a gold one along a panel's top. */
     override fun draw(canvas: Canvas) {
         val sheet = GuiSprites.get(app)
         if (sheet != null) return frame.sprites(sheet).draw(canvas, whole, corner, sprite)
+        val line = depth / 6
         paint.shader = null
-        paint.color = Factorio.FRAME
-        canvas.drawRect(bounds, paint)
+        paint.style = Paint.Style.FILL
         paint.color = frame.fill
-        canvas.drawRect(inner, paint)
+        canvas.drawRect(whole, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = line
+        paint.color = if (frame == Frame.PANEL) Factorio.FRAME else 0xFF2A3142.toInt()
+        canvas.drawRect(whole.left + line / 2, whole.top + line / 2, whole.right - line / 2, whole.bottom - line / 2, paint)
+        paint.style = Paint.Style.FILL
         if (frame == Frame.PANEL) {
-            paint.color = 0x12FFFFFF
-            canvas.drawRect(inner.left, inner.top, inner.right, inner.top + depth / 3, paint)
-        } else {
-            paint.shader = shade
-            canvas.drawRect(inner.left, inner.top, inner.right, inner.top + depth, paint)
+            paint.color = Factorio.HEADING
+            canvas.drawRect(whole.left, whole.top, whole.right, whole.top + line * 1.5f, paint)
         }
     }
 }
@@ -206,18 +209,15 @@ class BarView(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
         val edge = context.dp(3f)
-        paint.color = 0xFF141314.toInt()
+        // Spacebox's bars: a dark track, a flat gold fill with a lighter top line, like its health and oxygen.
+        paint.color = 0xFF0B0F18.toInt()
         canvas.drawRect(0f, 0f, w, h, paint)
-        paint.color = 0xE6000000.toInt()
-        canvas.drawRect(0f, 0f, w, context.dp(2f), paint)
         val x = w * fraction
         if (x <= 0) return
         paint.color = Factorio.BAR
         canvas.drawRect(0f, 0f, x, h, paint)
-        paint.color = 0xFFF9CF91.toInt()
-        canvas.drawRect(0f, 0f, x, edge, paint)
-        paint.color = 0xFF7A4A10.toInt()
-        canvas.drawRect(0f, h - edge, x, h, paint)
+        paint.color = 0xFFFFD873.toInt()
+        canvas.drawRect(0f, 0f, x, edge / 2, paint)
     }
 }
 
@@ -255,7 +255,7 @@ fun label(context: Context, text: CharSequence = "", size: Float = 15f, color: I
         includeFontPadding = false
     }
 
-fun heading(context: Context, text: CharSequence, size: Float = 22f) = label(context, text, size, Factorio.HEADING, 600)
+fun heading(context: Context, text: CharSequence, size: Float = 20f) = label(context, text, size, Factorio.HEADING, 600)
 
 /** A long error can't push a panel's buttons off the screen. */
 fun TextView.capped(lines: Int) = apply {
@@ -270,7 +270,7 @@ fun link(context: Context, text: CharSequence, url: String, size: Float = 14f) =
 }
 
 /** E.g. a resolution's "Default", a driver's version. */
-fun withNote(text: CharSequence, note: CharSequence, color: Int = 0xFF3A3A3A.toInt(), sizeSp: Int = 13, gap: String = "  "): CharSequence =
+fun withNote(text: CharSequence, note: CharSequence, color: Int = Factorio.FAINT, sizeSp: Int = 13, gap: String = "  "): CharSequence =
     SpannableStringBuilder(text).apply {
         val start = length
         append(gap).append(note)

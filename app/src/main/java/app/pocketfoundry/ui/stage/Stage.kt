@@ -47,9 +47,10 @@ class Stage(context: Context, private val paths: Paths) : View(context), Choreog
 
     private class Wanted(val scene: Scene, val dim: Float, val saturate: Float)
 
-    private val welcome = Blueprint(welcome = true)
-    private val importing = Blueprint(welcome = false)
-    private var factory: Drawing? = null
+    // Spacebox Pocket: its starfield and voxel asteroids, in place of Pocket Foundry's factory blueprint.
+    private val welcome = Starfield(Starfield.Mode.WELCOME)
+    private val importing = Starfield(Starfield.Mode.IMPORT)
+    private var factory: Drawing? = Starfield(Starfield.Mode.HOME)
     private var loadingFactory = false
     private val layers = ArrayList<Layer>()
     private var wanted: Wanted? = null
@@ -190,7 +191,7 @@ class Stage(context: Context, private val paths: Paths) : View(context), Choreog
 
     companion object {
         /** The night blue behind the drawings, and behind the launcher until the stage is up. */
-        const val BACKGROUND = 0xFF091726.toInt()
+        const val BACKGROUND = 0xFF05070C.toInt()
         private const val FADE_MS = 800L
         private const val SATURATION_STEPS = 32
 

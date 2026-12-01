@@ -15,33 +15,61 @@ import app.pocketfoundry.R
 import java.io.File
 import java.io.FileNotFoundException
 
+/**
+ * The launcher's look (named for Pocket Foundry's origin; Spacebox Pocket's colours): Spacebox's own menus, navy panels
+ * with thin blue-grey borders, gold headings and highlights, light text.
+ */
 object Factorio {
-    const val PANEL = 0xFF313031.toInt()
-    const val FRAME = 0xFF2E2623.toInt()
-    const val INSET_DARK = 0xFF242324.toInt()
-    const val INSET_LIGHT = 0xFF414040.toInt()
-    const val HEADING = 0xFFFFE6C0.toInt()
-    const val TEXT = Color.WHITE
-    const val MUTED = 0xFFC9C0B4.toInt()
-    const val FAINT = 0xFFA39B91.toInt()
-    const val LINK = 0xFF7DCAED.toInt()
-    const val ERROR = 0xFFFF9B8F.toInt()
-    const val BAR = 0xFFF1A240.toInt()
-    const val BODY = 0xFF201810.toInt()
+    const val PANEL = 0xFC121723.toInt()
+    const val FRAME = 0xFF394155.toInt()
+    const val INSET_DARK = 0xFF0B0F18.toInt()
+    const val INSET_LIGHT = 0xFF181E2B.toInt()
+    const val HEADING = 0xFFF2B21C.toInt()
+    const val TEXT = 0xFFE7E9F0.toInt()
+    const val MUTED = 0xFFA0A8BA.toInt()
+    const val FAINT = 0xFF717A8E.toInt()
+    const val LINK = 0xFF6FC3E8.toInt()
+    const val ERROR = 0xFFFF7D72.toInt()
+    const val BAR = 0xFFF2B21C.toInt()
+    const val BODY = 0xFF0B0E15.toInt()
 
-    /** Titillium Web: the game's Lilittium is Titillium with Cyrillic added. Android caches each font it loads. */
-    fun font(context: Context, weight: Int): Typeface = context.resources.getFont(when (weight) {
-        700 -> R.font.titillium_web_bold
-        600 -> R.font.titillium_web_semibold
-        else -> R.font.titillium_web_regular
-    })
+    private var gameFont: Typeface? = null
+    private var gameFontRead = false
+
+    /**
+     * Spacebox's own interface font, Fusion Pixel (SIL OFL 1.1), read from the player's imported copy as the game uses
+     * it; monospace before an import. One weight: a pixel font has no bold.
+     */
+    @Synchronized
+    fun font(context: Context, @Suppress("UNUSED_PARAMETER") weight: Int): Typeface {
+        if (!gameFontRead) {
+            gameFontRead = true
+            val file = File(Paths(context).game, GAME_FONT)
+            gameFont = if (file.isFile) runCatching { Typeface.createFromFile(file) }
+                .onFailure { Log.w(TAG, "The game's font can't be read: $it") }.getOrNull() else null
+        }
+        return gameFont ?: Typeface.MONOSPACE
+    }
+
+    /** After an import: the next screens read the new copy's font. */
+    @Synchronized
+    fun reloadFont() {
+        gameFontRead = false
+        gameFont = null
+    }
+
+    private const val GAME_FONT = "Resources/Fonts/FusionPixel/FusionPixel12pxMonospacedLatin.ttf"
 }
 
-enum class Tone(val face: Int, val light: Int, val dark: Int, val glow: Int) {
-    GREY(0xFF8E8E8E.toInt(), 0xFFE3E3E3.toInt(), 0xFF282828.toInt(), 0xFFE1B16A.toInt()),
-    GREEN(0xFF5EB663.toInt(), 0xFF95DF99.toInt(), 0xFF163218.toInt(), 0xFF87D88B.toInt()),
-    ORANGE(0xFFE39C40.toInt(), 0xFFF7CC8F.toInt(), 0xFF5C3D12.toInt(), 0xFFE1B16A.toInt()),
-    RED(0xFFE8605A.toInt(), 0xFFF5A29E.toInt(), 0xFF4A1514.toInt(), 0xFFFE5A5A.toInt()),
+/**
+ * A button's colours: [face] its fill, [light] lit, [dark] pressed, [glow] its border when lit, [text] its label.
+ * Spacebox's menus: flat dark buttons, gold for the action that goes on, a red tint for back and quit.
+ */
+enum class Tone(val face: Int, val light: Int, val dark: Int, val glow: Int, val text: Int) {
+    GREY(0xFF1B2130.toInt(), 0xFF283044.toInt(), 0xFF111520.toInt(), 0xFFF2B21C.toInt(), 0xFFE7E9F0.toInt()),
+    GREEN(0xFFD9A21C.toInt(), 0xFFF0BC3A.toInt(), 0xFFA97A10.toInt(), 0xFFFFD873.toInt(), 0xFF10131B.toInt()),
+    ORANGE(0xFFB8860F.toInt(), 0xFFD49D1A.toInt(), 0xFF8A640B.toInt(), 0xFFFFD873.toInt(), 0xFFFFFFFF.toInt()),
+    RED(0xFF2A1A22.toInt(), 0xFF3C2230.toInt(), 0xFF1C1017.toInt(), 0xFFFF7D72.toInt(), 0xFFFF9C93.toInt()),
 }
 
 /** The imported game's GUI sheet; null before an import or if the sheet's layout changed. Main thread only. */
@@ -50,6 +78,8 @@ object GuiSprites {
     private var read = false
 
     fun get(context: Context): GuiSheet? {
+        // Spacebox Pocket draws its own look: Factorio's GUI sheet is never part of a Spacebox import.
+        if (SPACEBOX_LOOK) return null
         if (!read) {
             read = true
             sheet = runCatching { GuiSheet(Paths(context).coreGraphics) }
@@ -61,7 +91,10 @@ object GuiSprites {
 
     fun reload() {
         read = false
+        Factorio.reloadFont()
     }
+
+    private const val SPACEBOX_LOOK = true
 }
 
 /**

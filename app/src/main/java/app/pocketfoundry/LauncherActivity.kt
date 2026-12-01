@@ -490,7 +490,7 @@ class LauncherActivity : Activity() {
             busy = null
             loading = false   // a driver that didn't download
             // Logs keeps the whole of it: Home has room for two lines.
-            result.onFailure { error = it.message ?: "Factorio didn't start. See Logs."; ScreenLog.add("didn't start: $it") }
+            result.onFailure { error = it.message ?: "Spacebox didn't start. See Logs."; ScreenLog.add("didn't start: $it") }
             refresh()
             if (result.isSuccess) showGame()
         }
@@ -539,7 +539,7 @@ class LauncherActivity : Activity() {
                   else "Android may close it while it loads."
         host.show("Short of memory", 560, "Back", *listOfNotNull(start, low).toTypedArray()) {
             add(stack(this@LauncherActivity, Frame.SHALLOW, padding = 12, gap = 6) {
-                add(label(this@LauncherActivity, "${have}Factorio needs about ${megabytes(check.neededMb)}.", 16f,
+                add(label(this@LauncherActivity, "${have}Spacebox needs about ${megabytes(check.neededMb)}.", 16f,
                           weight = 600))
                 val help = when {
                     check.mapHeavy -> "Most of it is this save's map, which lower sprites wouldn't make up for."

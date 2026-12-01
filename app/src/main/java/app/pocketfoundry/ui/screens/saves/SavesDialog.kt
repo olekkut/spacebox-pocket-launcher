@@ -96,7 +96,7 @@ class SavesDialog(private val launcher: LauncherActivity) {
 
     /** One button: the save's name, and when it was made at the end. */
     private fun saveRow(save: File) = row(launcher) {
-        add(label(launcher, save.nameWithoutExtension, 15f, Color.BLACK, 600).apply {
+        add(label(launcher, save.nameWithoutExtension, 15f, Factorio.TEXT, 600).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }, 0, WRAP, weight = 1f)
@@ -194,6 +194,6 @@ class SavesDialog(private val launcher: LauncherActivity) {
         const val ROW_SIDE = 12
         const val ROW_PAD = 10
         const val LIST_PADDING = 6
-        val ROW_NOTE = 0xFF3A3A3A.toInt()
+        val ROW_NOTE = Factorio.MUTED
     }
 }

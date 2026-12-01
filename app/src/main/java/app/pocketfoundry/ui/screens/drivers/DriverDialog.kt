@@ -99,7 +99,7 @@ class DriverDialog(private val launcher: LauncherActivity) {
     private val removeButton = button(launcher, "Remove") { remove(viewing) }
     private val checkButton = button(launcher, "Check") { checkDriver(viewing) }
     private val importButton = button(launcher, "Import") { launcher.pickFiles { if (host.isOpen) import(it.first()) } }
-    private val status = label(launcher, "Applies when Factorio next starts.", 14f, Factorio.MUTED).capped(2)
+    private val status = label(launcher, "Applies when Spacebox next starts.", 14f, Factorio.MUTED).capped(2)
     private val downloading = Progress(launcher)
 
     init {
@@ -234,7 +234,7 @@ class DriverDialog(private val launcher: LauncherActivity) {
     private fun downloadsOff() = row(launcher) {
         val text = withNote("Downloads are off", "More drivers from GitHub, outside F-Droid's checks", NOTE, 12,
             gap = "\n")
-        add(label(launcher, text, 15f, Color.BLACK, 600), 0, WRAP, weight = 1f)
+        add(label(launcher, text, 15f, Factorio.TEXT, 600), 0, WRAP, weight = 1f)
         lateinit var turnOn: View
         turnOn = button(launcher, "Turn on", Tone.GREEN, Arrow.RIGHT, size = 15f) {
             turnOn.isEnabled = false
@@ -253,7 +253,7 @@ class DriverDialog(private val launcher: LauncherActivity) {
 
     /** One button: the name and version, and the driver's state at the end. */
     private fun driverRow(driver: Driver, chosen: String) = row(launcher) {
-        add(label(launcher, nameAndVersion(driver), 15f, Color.BLACK, 600).apply {
+        add(label(launcher, nameAndVersion(driver), 15f, Factorio.TEXT, 600).apply {
             capped(2)
             setLineSpacing(0f, LINE_SPACING)
         }, 0, WRAP, weight = 1f)
@@ -278,11 +278,11 @@ class DriverDialog(private val launcher: LauncherActivity) {
     private fun state(driver: Driver, chosen: String): State {
         val downloaded = driver.origin != Drivers.Origin.CATALOG || DriverImport.downloaded(paths, driver.id) != null
         return when {
-            driver.id == chosen -> State("In use", Tone.GREEN.face, Tone.GREEN.dark)
+            driver.id == chosen -> State("In use", Tone.GREEN.face, Tone.GREEN.text)
             DriverRecords.outcome(launcher, driver.id) == Drivers.Outcome.DIDNT_START ->
-                State("Didn't start", Tone.RED.face, Tone.RED.dark)
+                State("Didn't start", Tone.RED.light, Tone.RED.text)
             DriverRecords.outcome(launcher, driver.id) == Drivers.Outcome.FAILED ->
-                State("Failed", Tone.RED.face, Tone.RED.dark)
+                State("Failed", Tone.RED.light, Tone.RED.text)
             !downloaded && Drivers.toTry(driver) -> State("To try", Factorio.BAR, TRY_INK)
             !downloaded -> State(size(driver.entry) ?: "Download", CHIP, CHIP_INK)
             Drivers.pending(launcher, driver.id) != null -> State("Update", Factorio.LINK, UPDATE_INK)
@@ -566,8 +566,8 @@ class DriverDialog(private val launcher: LauncherActivity) {
     private companion object {
         const val TITLE = "Graphics driver"
         const val MALIBRIDGE = "https://github.com/ASEbrahim/MaliBridge"
-        const val NOTE = 0xFF2A2A2A.toInt()
-        const val CHIP = 0xFF555455.toInt()
+        const val NOTE = Factorio.MUTED
+        const val CHIP = 0xFF2A3142.toInt()
         const val CHIP_INK = 0xFFE6E1DA.toInt()
         const val TRY_INK = 0xFF3A2508.toInt()
         const val UPDATE_INK = 0xFF10303D.toInt()

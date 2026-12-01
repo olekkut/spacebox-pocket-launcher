@@ -543,7 +543,7 @@ object Session {
         var quittingAt = 0L
         while (game.program.isAlive) {
             if (quittingAt > 0 && state != State.QUITTING && System.currentTimeMillis() - quittingAt > QUIT_HANG_MS) {
-                ScreenLog.add("Factorio quit but hadn't exited ${QUIT_HANG_MS / 1000} s later" +
+                ScreenLog.add("Spacebox quit but hadn't exited ${QUIT_HANG_MS / 1000} s later" +
                               waits(game.program.pid).let { if (it.isEmpty()) "" else " (its threads waiting in $it)" } +
                               ": game stopped")
                 game.quitHung = true
@@ -552,7 +552,7 @@ object Session {
             }
             if (crashedAt > 0 && System.currentTimeMillis() - crashedAt > CRASH_TRACE_MS) {
                 logCrashFrames(game, log)
-                ScreenLog.add("Factorio crashed: game stopped")
+                ScreenLog.add("Spacebox crashed: game stopped")
                 game.program.kill()
                 return@thread
             }
@@ -576,7 +576,7 @@ object Session {
                 if (quittingAt == 0L && QUITTING in text) quittingAt = System.currentTimeMillis()
                 if (crashedAt > 0 && CRASH_DIALOG in text) {
                     logCrashFrames(game, log)
-                    ScreenLog.add("Factorio crashed: game stopped")
+                    ScreenLog.add("Spacebox crashed: game stopped")
                     game.program.kill()
                     return@thread
                 }
@@ -603,7 +603,7 @@ object Session {
         }
         val maps = runCatching { File("/proc/${game.program.pid}/maps").readText() }.getOrDefault("")
         val frames = CrashFrames.frames(text, maps)
-        if (frames.isNotEmpty()) ScreenLog.add("Factorio crashed in: " + frames.joinToString(" · "))
+        if (frames.isNotEmpty()) ScreenLog.add("Spacebox crashed in: " + frames.joinToString(" · "))
     }
 
     /** Where a program's threads wait, the most first: "futex_wait_queue 14, do_epoll_wait 2". Empty if hidden. */

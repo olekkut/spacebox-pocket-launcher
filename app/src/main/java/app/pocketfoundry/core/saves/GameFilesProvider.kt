@@ -36,7 +36,7 @@ class GameFilesProvider : DocumentsProvider() {
             .add(Root.COLUMN_ROOT_ID, ROOT)
             .add(Root.COLUMN_DOCUMENT_ID, "/")
             .add(Root.COLUMN_TITLE, context!!.getString(R.string.app_name))
-            .add(Root.COLUMN_SUMMARY, "Factorio's mods, saves and config")
+            .add(Root.COLUMN_SUMMARY, "Spacebox Pocket files")
             .add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE or Root.FLAG_SUPPORTS_IS_CHILD)
             .add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
             .add(Root.COLUMN_AVAILABLE_BYTES, base.freeSpace)

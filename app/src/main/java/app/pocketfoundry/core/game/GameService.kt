@@ -59,7 +59,7 @@ class GameService : Service() {
         }
         val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Factorio")
+            .setContentTitle("Spacebox")
             .setContentText(getString(text))
             .setContentIntent(open)
             .setOngoing(true)
