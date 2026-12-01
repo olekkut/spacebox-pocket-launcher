@@ -9,7 +9,7 @@ android {
     defaultConfig {
         // Spacebox fork: its own id, so it installs beside Pocket Foundry. The code keeps its app.pocketfoundry packages.
         // runtime/build.sh's PREFIX has to name this id.
-        applicationId 'dev.olekkut.sbpocket'
+        applicationId 'io.github.olekkut.pocketlauncher'
         minSdk 29
         targetSdk 34
         versionCode project.versionCode.toInteger()   // both in gradle.properties

@@ -11,12 +11,15 @@ build/
 local.properties
 *.apk
 *.keystore
+*.jks
+keystore.properties
 .DS_Store
 
 # Runtime build output
 /runtime/out/
 /runtime/work/
 /runtime/out-*.log
+/build-out*.log
 .cxx/
 
 # Rendered controls (art/controls): previews and full-size pictures; the app takes the WebP copies

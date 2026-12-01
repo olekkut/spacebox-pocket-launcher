@@ -47,7 +47,7 @@ class Stage(context: Context, private val paths: Paths) : View(context), Choreog
 
     private class Wanted(val scene: Scene, val dim: Float, val saturate: Float)
 
-    // Spacebox Pocket: its starfield and voxel asteroids, in place of Pocket Foundry's factory blueprint.
+    // Pocket Launcher: its starfield and voxel asteroids, in place of Pocket Foundry's factory blueprint.
     private val welcome = Starfield(Starfield.Mode.WELCOME)
     private val importing = Starfield(Starfield.Mode.IMPORT)
     private var factory: Drawing? = Starfield(Starfield.Mode.HOME)

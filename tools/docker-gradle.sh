@@ -50,5 +50,6 @@ status=0
 mkdir -p /src/build-out
 rm -rf /src/build-out/*
 cp -r app/build/outputs/apk /src/build-out/ 2>/dev/null || true
+cp -r app/build/outputs/mapping /src/build-out/ 2>/dev/null || true   # R8's map, to read a release build's stack traces
 cp -r app/build/reports/tests /src/build-out/ 2>/dev/null || true
 exit $status

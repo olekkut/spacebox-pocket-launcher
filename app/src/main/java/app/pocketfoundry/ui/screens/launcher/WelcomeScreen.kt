@@ -41,7 +41,7 @@ class WelcomeScreen(private val launcher: LauncherActivity) {
     private val gpuNote = label(launcher, "", 14f, Factorio.MUTED)
     private val importButton = button(launcher, "Import Spacebox", Tone.GREEN, Arrow.RIGHT, onClick = launcher::pickGame)
 
-    val view: View = panel(launcher, "Spacebox Pocket") {
+    val view: View = panel(launcher, "Pocket Launcher") {
         add(stack(launcher, Frame.SHALLOW, padding = 12, gap = 6) {
             add(label(launcher, "Your own Spacebox, running on this phone.", 17f, weight = 600))
             add(label(launcher, "Import its Linux arm64 release zip (Spacebox_v…_linux_arm64.zip), 0.1.6 or later.",

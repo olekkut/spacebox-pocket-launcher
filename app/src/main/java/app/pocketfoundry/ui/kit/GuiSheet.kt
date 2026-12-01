@@ -16,7 +16,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * The launcher's look (named for Pocket Foundry's origin; Spacebox Pocket's colours): Spacebox's own menus, navy panels
+ * The launcher's look (named for Pocket Foundry's origin; Pocket Launcher's colours): Spacebox's own menus, navy panels
  * with thin blue-grey borders, gold headings and highlights, light text.
  */
 object Factorio {
@@ -78,7 +78,7 @@ object GuiSprites {
     private var read = false
 
     fun get(context: Context): GuiSheet? {
-        // Spacebox Pocket draws its own look: Factorio's GUI sheet is never part of a Spacebox import.
+        // Pocket Launcher draws its own look: Factorio's GUI sheet is never part of a Spacebox import.
         if (SPACEBOX_LOOK) return null
         if (!read) {
             read = true

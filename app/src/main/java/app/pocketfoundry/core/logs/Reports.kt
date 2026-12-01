@@ -47,9 +47,9 @@ object Reports {
      */
     internal fun post(context: Context, reporter: String, installation: String, group: String, details: String,
                       comment: String, contact: String, custom: JSONObject, logs: String?): String {
-        // Spacebox Pocket is a fork: its reports and game results must never reach Pocket Foundry's server, whose
+        // Pocket Launcher is a fork: its reports and game results must never reach Pocket Foundry's server, whose
         // numbers are about Factorio. Logs stay on the phone (Logs -> Copy).
-        if (SENDING_OFF) throw IOException("Reports are off in Spacebox Pocket: use Logs -> Copy instead.")
+        if (SENDING_OFF) throw IOException("Reports are off in Pocket Launcher: use Logs -> Copy instead.")
         val id = UUID.randomUUID().toString()
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val report = JSONObject()

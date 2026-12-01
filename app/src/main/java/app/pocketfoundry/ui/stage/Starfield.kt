@@ -8,7 +8,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Spacebox Pocket's backdrop, from no game art: stars in three depths drifting left and twinkling, and voxel asteroids
+ * Pocket Launcher's backdrop, from no game art: stars in three depths drifting left and twinkling, and voxel asteroids
  * floating through. [Mode.WELCOME] assembles the big asteroid block by block over a few seconds; [Mode.IMPORT] builds it
  * as [percent] grows; [Mode.HOME] shows it whole.
  */

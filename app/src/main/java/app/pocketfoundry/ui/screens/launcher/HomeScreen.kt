@@ -50,7 +50,7 @@ import java.io.File
 /** The main menu, and the newest save's card. While a game runs, it's the pause menu. */
 class HomeScreen(private val launcher: LauncherActivity) {
     private val paths = Paths(launcher)
-    private val title = heading(launcher, "Spacebox Pocket")
+    private val title = heading(launcher, "Pocket Launcher")
     private val continueSave = button(launcher, "Continue", Tone.GREEN, size = 17f) { Saves.newest(paths)?.let(launcher::play) }
     private val resume = button(launcher, "Resume", Tone.GREEN, size = 17f, onClick = launcher::showGame)
     private val mainMenu = button(launcher, "Play") { launcher.play(null) }
@@ -113,7 +113,7 @@ class HomeScreen(private val launcher: LauncherActivity) {
         title.text = busy ?: when (Session.state) {
             Session.State.QUITTING -> "Quitting…"
             Session.State.RUNNING, Session.State.PAUSED -> "Paused"
-            Session.State.STOPPED -> "Spacebox Pocket"
+            Session.State.STOPPED -> "Pocket Launcher"
         }
         continueSave.shown = !inGame && save != null
         if (save != null) continueSave.text = withNote("Continue  ", save.nameWithoutExtension, Tone.GREEN.dark, 14, gap = "")
