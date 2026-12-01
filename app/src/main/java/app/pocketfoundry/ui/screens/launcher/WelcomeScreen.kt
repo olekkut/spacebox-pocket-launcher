@@ -39,16 +39,13 @@ import app.pocketfoundry.ui.screens.drivers.DriverDialog
 class WelcomeScreen(private val launcher: LauncherActivity) {
     private val error = label(launcher, "", 14f, Factorio.ERROR).capped(3)
     private val gpuNote = label(launcher, "", 14f, Factorio.MUTED)
-    private val importButton = button(launcher, "Import Factorio", Tone.GREEN, Arrow.RIGHT, onClick = launcher::pickGame)
+    private val importButton = button(launcher, "Import Spacebox", Tone.GREEN, Arrow.RIGHT, onClick = launcher::pickGame)
 
-    val view: View = panel(launcher, "Pocket Foundry") {
+    val view: View = panel(launcher, "Spacebox Pocket") {
         add(stack(launcher, Frame.SHALLOW, padding = 12, gap = 6) {
-            add(label(launcher, "Your own Factorio, running on this phone.", 17f, weight = 600))
-            // Two labels on one baseline.
-            add(row(launcher, Gravity.TOP) {
-                add(label(launcher, "The Linux arm64 .tar.xz from ", 14f, Factorio.MUTED))
-                add(link(launcher, "factorio.com", "https://factorio.com/download"))
-            })
+            add(label(launcher, "Your own Spacebox, running on this phone.", 17f, weight = 600))
+            add(label(launcher, "Import its Linux arm64 release zip (Spacebox_v…_linux_arm64.zip), 0.1.6 or later.",
+                      14f, Factorio.MUTED))
             add(gpuNote)
             add(error)
         })
@@ -85,10 +82,10 @@ class ImportScreen(private val launcher: LauncherActivity, private val onProgres
     private val progress = Progress(launcher).apply { text.ellipsize = TextUtils.TruncateAt.MIDDLE }
     private var file = ""
 
-    val view: View = panel(launcher, "Importing Factorio") { add(progress.view) }
+    val view: View = panel(launcher, "Importing Spacebox") { add(progress.view) }
 
     fun start(uri: Uri, onFinished: (error: String?) -> Unit) {
-        file = Uris.displayName(launcher, uri) ?: "Factorio"
+        file = Uris.displayName(launcher, uri) ?: "Spacebox"
         show(0)
         background("import", { GameImport.import(launcher, uri) { percent -> launcher.runOnUiThread { show(percent) } } }) { result ->
             val failure = result.exceptionOrNull()

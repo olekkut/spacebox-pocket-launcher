@@ -37,7 +37,8 @@ dev="pkgconf linux-libc-dev libc6-dev libdrm-dev libexpat1-dev zlib1g-dev libzst
 # What assemble copies into the runtime.
 ship="libgl1 libglx0 libegl1 libglvnd0 libvulkan1
       libx11-6 libx11-xcb1 libxext6 libxrandr2 libxi6 libxcursor1 libxfixes3 libxss1
-      libxrender1 libxkbcommon0 libxkbcommon-x11-0 libxxf86vm1"
+      libxrender1 libxkbcommon0 libxkbcommon-x11-0 libxxf86vm1
+      libssl3t64"
 # The X keyboard data and Xlib's locale files, the same for every architecture.
 data="xkb-data libx11-data"
 # shellcheck disable=SC2086

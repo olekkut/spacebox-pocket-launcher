@@ -1,0 +1,14 @@
+Spacebox Pocket: relative pointer motion (the trackpad) moves the pointer by what is sent, without X's
+acceleration, which doubled fast moves and made a game's camera turn unevenly.
+
+--- a/lorie/src/main/cpp/lorie/cmdentrypoint.cpp
++++ b/lorie/src/main/cpp/lorie/cmdentrypoint.cpp
+@@ -397,7 +397,7 @@
+                 lorieSetCursorVisible(TRUE);
+                 switch(e.mouse.detail) {
+                     case 0: // BUTTON_UNDEFINED
+-                        flags = (e.mouse.relative) ? POINTER_RELATIVE | POINTER_ACCELERATE : POINTER_ABSOLUTE | POINTER_SCREEN | POINTER_NORAW;
++                        flags = (e.mouse.relative) ? POINTER_RELATIVE : POINTER_ABSOLUTE | POINTER_SCREEN | POINTER_NORAW;
+                         if (!e.mouse.relative) {
+                             e.mouse.x = max(0, min(e.mouse.x, pScreenPtr->width));
+                             e.mouse.y = max(0, min(e.mouse.y, pScreenPtr->height));

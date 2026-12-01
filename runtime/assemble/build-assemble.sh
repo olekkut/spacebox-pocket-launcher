@@ -36,7 +36,9 @@ cp "$OUT/sdl$PREFIX/bin/pocketfoundry-padtest" "$OUT/sdl$PREFIX/bin/pocketfoundr
 # seeds: what the game dlopens.
 seeds="libGL.so.1 libGLX.so.0 libGLdispatch.so.0 libEGL.so.1 libvulkan.so.1
        libX11.so.6 libX11-xcb.so.1 libXext.so.6 libXrandr.so.2 libXi.so.6 libXcursor.so.1
-       libXfixes.so.3 libXss.so.1 libXrender.so.1 libxkbcommon.so.0 libxkbcommon-x11.so.0"
+       libXfixes.so.3 libXss.so.1 libXrender.so.1 libxkbcommon.so.0 libxkbcommon-x11.so.0
+       libssl.so.3 libcrypto.so.3"
+# Spacebox: .NET dlopens OpenSSL and aborts at start without it (Session.SPACEBOX points it at Android's certificates).
 targets="$(for s in $seeds; do echo $DEB/$s; done) $(find $USR/lib -maxdepth 2 -name '*.so*' -type f)
          $(find $USR/bin -type f) $(find $OUT/gles -name '*.so' -type f)"
 # What the GPU drivers the app downloads link (JulioFerrero/pocket-foundry-drivers, whose CI checks them against this

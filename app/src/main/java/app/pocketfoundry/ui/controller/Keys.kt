@@ -253,7 +253,7 @@ object Keys {
     private fun inDrawer(drawer: String, vararg sets: String) = sets.associateWith { Place(0f, 0f, drawer) }
     private fun at(x: Float, y: Float, vararg sets: String) = sets.associateWith { Place(x, y) }
 
-    /** For combinators, trains, any number Factorio asks for. */
+    /** The hotbar's slots. */
     private fun digit(n: Int) = key("$n", "$n", KeyEvent.KEYCODE_0 + n,
                                     places = inDrawer(NUMBERS, KeySets.GAME, KeySets.WINDOW))
 
@@ -274,63 +274,50 @@ object Keys {
     /** The inventory's keys, along the bottom left, where its window leaves room. */
     private const val BOTTOM_Y = 0.9278f
 
+    /**
+     * Spacebox's keys (its Resources/default_input.json): W A S D on the stick, Space and Ctrl up and down, Shift to
+     * sprint, the left button destroys and shoots, the right places and uses, Tab the inventory. A finger anywhere else
+     * turns the camera (Settings.touch TRACKPAD); a tap there is a left click.
+     */
     val catalog: List<Def> = listOf(
         key("esc", "Menu", KeyEvent.KEYCODE_ESCAPE, shows = KeySets.GAME,
             places = at(0.2399f, ROW_Y, KeySets.GAME, KeySets.MAP)),
-        key("e", "Inventory", KeyEvent.KEYCODE_E, shows = KeySets.WINDOW,
-            places = at(RIGHT_X, UPPER_Y, KeySets.GAME, KeySets.MAP)),
-        key("m", "Map", KeyEvent.KEYCODE_M, shows = KeySets.MAP,
-            places = at(0.2999f, ROW_Y, KeySets.GAME, KeySets.MAP)),
-        key("t", "Research", KeyEvent.KEYCODE_T, shows = KeySets.WINDOW,
-            places = at(0.3598f, ROW_Y, KeySets.GAME, KeySets.MAP)),
-        key("p", "Production", KeyEvent.KEYCODE_P, shows = KeySets.WINDOW),
-        key("l", "Logistics", KeyEvent.KEYCODE_L, shows = KeySets.WINDOW),
-        key("o", "Trains", KeyEvent.KEYCODE_O, shows = KeySets.WINDOW),
-        key("b", "Blueprints", KeyEvent.KEYCODE_B, shows = KeySets.WINDOW),
-        // The inventory's way out: E again.
-        key("close", "Close", KeyEvent.KEYCODE_E, shows = KeySets.WINDOW,
+        key("tab", "Inventory", KeyEvent.KEYCODE_TAB, shows = KeySets.WINDOW,
+            places = at(0.2999f, ROW_Y, KeySets.GAME)),
+        key("j", "Tutorial", KeyEvent.KEYCODE_J, places = at(0.3598f, ROW_Y, KeySets.GAME)),
+        // The inventory's way out: Tab again.
+        key("close", "Close", KeyEvent.KEYCODE_TAB, shows = KeySets.WINDOW,
             places = at(0.2109f, BOTTOM_Y, KeySets.WINDOW)),
-        key("q", "Pipette", KeyEvent.KEYCODE_Q, places = at(RIGHT_X, LOWER_Y, KeySets.GAME)),
-        key("r", "Rotate", KeyEvent.KEYCODE_R, places = at(RIGHTMOST_X, LOWER_Y, KeySets.GAME)),
-        key("shift", "Shift", KeyEvent.KEYCODE_SHIFT_LEFT, units = 1.5f, latch = true,
+        key("space", "Up", KeyEvent.KEYCODE_SPACE, units = 1.5f, places = at(RIGHTMOST_X, UPPER_Y, KeySets.GAME)),
+        key("ctrl", "Down", KeyEvent.KEYCODE_CTRL_LEFT, units = 1.5f, places = at(LEFT_X, UPPER_Y, KeySets.GAME)),
+        key("shift", "Sprint", KeyEvent.KEYCODE_SHIFT_LEFT, units = 1.5f, latch = true,
             places = at(LEFT_X, LOWER_Y, KeySets.GAME) + at(0.047f, BOTTOM_Y, KeySets.WINDOW)),
-        key("ctrl", "Ctrl", KeyEvent.KEYCODE_CTRL_LEFT, units = 1.5f, latch = true,
-            places = at(LEFT_X, UPPER_Y, KeySets.GAME) + at(0.136f, BOTTOM_Y, KeySets.WINDOW)),
-        key("alt", "Details", KeyEvent.KEYCODE_ALT_LEFT,
-            places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP)),
-        key("h", "Flip across", KeyEvent.KEYCODE_H),
-        key("v", "Flip down", KeyEvent.KEYCODE_V),
-        key("f", "Pick up", KeyEvent.KEYCODE_F, places = at(RIGHTMOST_X, UPPER_Y, KeySets.GAME)),
-        key("z", "Drop", KeyEvent.KEYCODE_Z, places = inDrawer(DRAWER, KeySets.GAME)),
-        key("x", "Quickbar row", KeyEvent.KEYCODE_X, places = inDrawer(DRAWER, KeySets.GAME)),
-        key("undo", "Undo", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_Z,
-            places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP)),
-        key("redo", "Redo", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_Y),
-        key("cut", "Cut", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_X),
-        key("copy", "Copy", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_C,
-            places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP)),
-        key("paste", "Paste", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_V,
-            places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP)),
-        key("space", "Shoot", KeyEvent.KEYCODE_SPACE, units = 2f,
-            places = inDrawer(DRAWER, KeySets.GAME)),
-        key("c", "Next weapon", KeyEvent.KEYCODE_C),
+        key("r", "Rotate", KeyEvent.KEYCODE_R, places = at(RIGHT_X, UPPER_Y, KeySets.GAME)),
+        // A mouse's buttons, at the cursor: in the game, at the middle of the view.
+        key("mouse-left", "Destroy", KeyNames.MOUSE_LEFT, units = 1.5f, places = at(RIGHT_X, LOWER_Y, KeySets.GAME)),
+        key("mouse-right", "Place", KeyNames.MOUSE_RIGHT, units = 1.5f,
+            places = at(RIGHTMOST_X, LOWER_Y, KeySets.GAME)),
+        key("mouse-middle", "Zoom", KeyNames.MOUSE_MIDDLE, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("q", "Roll left", KeyEvent.KEYCODE_Q, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("e", "Roll right", KeyEvent.KEYCODE_E, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("f", "Flashlight", KeyEvent.KEYCODE_F, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("g", "Drop item", KeyEvent.KEYCODE_G, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("m", "Magnet", KeyEvent.KEYCODE_M, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("b", "Ships", KeyEvent.KEYCODE_B, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("n", "Waypoints", KeyEvent.KEYCODE_N, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("alt", "Slow walk", KeyEvent.KEYCODE_ALT_LEFT, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("x", "Delete item", KeyEvent.KEYCODE_X, places = at(0.136f, BOTTOM_Y, KeySets.WINDOW)),
         Def("stick", Kind.KeyStick, "Stick", icon = KeyIcon.STICK, size = STICK,
             places = at(0.095f, 0.66f, KeySets.GAME, KeySets.MAP, OWN_SETS)),
-        // The pad's box, as large: over E and F, its right edge at F's, for the right thumb.
+        // The pad's box, for Settings.touch BOX: over the right thumb's keys.
         Def("trackpad", Kind.Trackpad, "Trackpad", units = Kind.Trackpad.HALF_WIDTH, size = TRACKPAD,
             places = at(0.6921f, 0.41f, KeySets.GAME)),
     ) + (1..9).map(::digit) + listOf(
         key("backspace", "Backspace", KeyEvent.KEYCODE_DEL,
             places = inDrawer(NUMBERS, KeySets.GAME, KeySets.WINDOW)),
         digit(0),
-        // What ends a number typed; and in and out of a vehicle.
         key("enter", "Enter", KeyEvent.KEYCODE_ENTER,
             places = inDrawer(NUMBERS, KeySets.GAME, KeySets.WINDOW)),
-        key("console", "Console", KeyEvent.KEYCODE_GRAVE),
-        // A laptop's buttons, for the trackpad: held, the cursor moves with them down, so Left drags a line of belts.
-        key("mouse-left", "Left click", KeyNames.MOUSE_LEFT),
-        key("mouse-right", "Right click", KeyNames.MOUSE_RIGHT),
-        key("mouse-middle", "Middle click", KeyNames.MOUSE_MIDDLE),
         Def("keyboard", Kind.ToolKey(Tool.KEYBOARD), "Keyboard", icon = KeyIcon.KEYBOARD,
             places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP, OWN_SETS)),
         Def("edit", Kind.ToolKey(Tool.ADJUST), "Edit keys", icon = KeyIcon.EDIT,

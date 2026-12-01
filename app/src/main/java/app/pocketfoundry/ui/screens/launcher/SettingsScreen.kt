@@ -106,8 +106,9 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     }
     // Up by the title, out of the bar below: on a narrow phone the bar has no room for it.
     private val credit = row(launcher) {
+        add(label(launcher, "Spacebox Pocket ${launcher.appVersion()} · GPL-3.0 · based on ", 13f, Factorio.FAINT))
         add(link(launcher, "Pocket Foundry", WEBSITE, 13f))
-        add(label(launcher, " ${launcher.appVersion()} · GPL-3.0 · ", 13f, Factorio.FAINT))
+        add(label(launcher, " · ", 13f, Factorio.FAINT))
         add(link(launcher, "GitHub", GITHUB, 13f))
     }
     private val importAgain = button(launcher, "Import game", size = 15f, onClick = launcher::pickGame)

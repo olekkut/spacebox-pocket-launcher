@@ -127,7 +127,9 @@ class LauncherActivity : Activity() {
 
     private fun checkBuild() {
         checked = true
-        if (isStock) return
+        // Spacebox Pocket is a fork under its own name and id: Pocket Foundry's warning about modified copies of
+        // itself doesn't apply.
+        if (isStock || SPACEBOX_FORK) return
         val github = button(this, "GitHub", Tone.GREEN, Arrow.RIGHT) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB))) }
         host.show("Modified copy", 460, "Continue", github) {
             add(stack(this@LauncherActivity, Frame.SHALLOW, padding = 12, gap = 6) {
@@ -348,8 +350,10 @@ class LauncherActivity : Activity() {
     /** Driver downloads once the game is here, sharing results once a game has run, else the old app's saves. */
     private fun nextQuestion() {
         if (GameImport.installedVersion(this) != null && settings.driverDownloads == Settings.ASK) askDriverDownloads()
-        else if (settings.played && settings.shareResults == Settings.ASK) askShareResults()
-        else offerOldSaves()
+        // Spacebox Pocket: results never go to Pocket Foundry's server (Reports), and Pocket Foundry's old Factorio
+        // saves aren't Spacebox's, so neither question is asked.
+        else if (!SPACEBOX_FORK && settings.played && settings.shareResults == Settings.ASK) askShareResults()
+        else if (!SPACEBOX_FORK) offerOldSaves()
     }
 
     /**
@@ -573,6 +577,8 @@ class LauncherActivity : Activity() {
         const val ASK_NOTIFICATIONS = 2
         const val PICK_GAME = 3
         const val PICK_OLD_APP = 4
+        /** This build is Spacebox Pocket, the Spacebox fork (checkBuild, nextQuestion). */
+        const val SPACEBOX_FORK = true
         var checked = false
         /** The start screen's steps ran: once per launch. */
         var started = false

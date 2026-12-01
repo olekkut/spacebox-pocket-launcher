@@ -35,7 +35,7 @@ object GameEnding {
      * Duplicate mod elevated-rails." The headless server gets the import's words. Null when it logged none.
      */
     fun gameError(log: String): String? {
-        if (HEADLESS in log) return GameImport.HEADLESS
+        if (HEADLESS in log) return "That's Factorio's headless server, which has no graphics."
         val error = ERROR.findAll(log).lastOrNull()?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return "Factorio stopped: ${if (error.length > ERROR_LENGTH) error.take(ERROR_LENGTH) + "…" else error}"
     }

@@ -3,7 +3,6 @@ package app.pocketfoundry.core.game
 import app.pocketfoundry.core.system.Paths
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -13,30 +12,45 @@ class GameImportTest {
     @get:Rule val folder = TemporaryFolder()
     private val paths by lazy { Paths(folder.root, folder.root) }
 
-    private fun game(vararg files: String) = folder.newFolder().also { dir ->
+    /** The first 20 bytes of a 64-bit ELF for [machine]: what refusal reads. */
+    private fun elf(machine: Int) = ByteArray(64).also {
+        it[0] = 0x7f; it[1] = 'E'.code.toByte(); it[2] = 'L'.code.toByte(); it[3] = 'F'.code.toByte(); it[4] = 2
+        it[18] = (machine and 0xff).toByte(); it[19] = (machine shr 8).toByte()
+    }
+
+    private fun game(program: ByteArray?, vararg files: String) = folder.newFolder().also { dir ->
+        program?.let { File(dir, "Spacebox").writeBytes(it) }
         for (path in files) File(dir, path).apply { parentFile.mkdirs() }.writeText("")
     }
 
-    @Test fun `the full game is played`() {
-        assertNull(GameImport.refusal(paths, game("bin/arm64/factorio", "data/base/graphics/entity/inserter.png")))
+    @Test fun `the Linux arm64 release is played`() {
+        assertNull(GameImport.refusal(paths, game(elf(0xB7), "Resources/default_input.json")))
     }
 
-    @Test fun `the headless server is refused, with the same binary and no graphics`() {
-        // Issue 83: it imported, then exited at once with "This is a headless executable".
-        val refusal = GameImport.refusal(paths, game("bin/arm64/factorio", "data/base/info.json"))
-        assertTrue(refusal!!.startsWith("That's Factorio's headless server"))
+    @Test fun `the x64 build is refused for its processor`() {
+        assertEquals("That Spacebox is built for another processor or system: import the Linux arm64 zip",
+                     GameImport.refusal(paths, game(elf(0x3E), "Resources/default_input.json")))
     }
 
-    @Test fun `the headless server's sprite folder, with only the sprites' lua files, is refused too`() {
-        // 2.1.24's headless build has data/base/graphics/entity/ with about 400 .lua files and no PNG (2026-11-27).
-        val refusal = GameImport.refusal(paths, game("bin/arm64/factorio", "data/base/graphics/entity/inserter/inserter.lua"))
-        assertEquals(GameImport.HEADLESS, refusal)
-        assertNull(GameImport.refusal(paths, game("bin/arm64/factorio", "data/base/graphics/entity/inserter/inserter.lua",
-                                                  "data/base/graphics/entity/inserter/inserter-hand.png")))
+    @Test fun `the macOS build, not an ELF file, is refused too`() {
+        val macho = byteArrayOf(0xcf.toByte(), 0xfa.toByte(), 0xed.toByte(), 0xfe.toByte()) + ByteArray(60)
+        assertEquals("That Spacebox is built for another processor or system: import the Linux arm64 zip",
+                     GameImport.refusal(paths, game(macho, "Resources/default_input.json")))
     }
 
-    @Test fun `another build is refused by its missing binary`() {
-        assertEquals("That isn't the Linux arm64 build of Factorio (bin/arm64/factorio is missing)",
-                     GameImport.refusal(paths, game("bin/x64/factorio", "data/base/graphics/entity/inserter.png")))
+    @Test fun `the Windows build is named as such`() {
+        assertEquals("That's the Windows build: import the Linux arm64 zip",
+                     GameImport.refusal(paths, game(null, "Spacebox.exe", "Resources/default_input.json")))
+    }
+
+    @Test fun `a release without Resources is refused`() {
+        assertEquals("That Spacebox release has no Resources folder", GameImport.refusal(paths, game(elf(0xB7))))
+    }
+
+    @Test fun `a zip's top folder is dropped and paths out of the game are skipped`() {
+        assertEquals("Resources/a.json", GameImport.inGame("Spacebox_v0.1.6_linux_arm64/Resources/a.json"))
+        assertEquals("Spacebox", GameImport.inGame("Spacebox"))
+        assertNull(GameImport.inGame("../evil"))
+        assertNull(GameImport.inGame("Resources/../../evil"))
     }
 }

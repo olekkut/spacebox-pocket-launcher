@@ -163,8 +163,10 @@ object Drivers {
             .filter { !it.testing && (online || DriverImport.downloaded(paths, it.id) != null ||
                                       BundledDrivers.find(context, it.id) != null) }
             .sortedBy { it.priority }
-        return listed.filter { Catalog.fits(it, Gpu.name, Catalog.android) }.map { it.id } to
-            listed.filter { it.kind == Catalog.Kind.GLES }.map { it.id }
+        // Spacebox opens its window through GLFW's GLX, which MobileGlues (the phone's OpenGL ES) can't give it: on a
+        // Pixel 8 it failed with "Failed to find a suitable GLXFBConfig". Those drivers aren't in its line.
+        val forSpacebox = listed.filter { it.kind != Catalog.Kind.GLES }
+        return forSpacebox.filter { Catalog.fits(it, Gpu.name, Catalog.android) }.map { it.id } to emptyList()
     }
 
     /**

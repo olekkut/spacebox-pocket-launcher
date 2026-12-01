@@ -16,8 +16,9 @@ class Settings(context: Context) {
     /**
      * One of TOUCHES. DIRECT: the game's cursor goes under the finger. TRACKPAD: a finger anywhere moves it like a
      * laptop's trackpad. BOX: a trackpad box where the right stick was, direct touch elsewhere.
+     * Spacebox: TRACKPAD, so a finger anywhere turns the camera (relative motion, PointerGestures.trackpadMove).
      */
-    var touch by prefs.string("touch", BOX)
+    var touch by prefs.string("touch", TRACKPAD)
     /**
      * One of CONTROLS. PAD: Factorio's gamepad mode and the on-screen pad. KEYS: Mouse & keys, its keyboard-and-mouse
      * mode with keys on screen (ui/controller/Keys.kt). For the next game: Factorio keeps its mode till it restarts.

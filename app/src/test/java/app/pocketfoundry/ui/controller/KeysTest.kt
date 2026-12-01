@@ -74,11 +74,13 @@ class KeysTest {
         assertFalse(KeyNames.light(intArrayOf(KeyNames.MOUSE_LEFT)))
     }
 
-    @Test fun `the mouse's keys are there to add, in no set at first, and the picker has its buttons`() {
+    @Test fun `Spacebox's game keys destroy and place with the mouse's buttons, and the picker has its buttons`() {
         for (set in KeySets.BUILT_IN.keys) {
             val mouse = Keys.controls(set, trackpad = true).filter { it.codes.any(KeyNames::isMouse) }
             assertEquals(set, listOf("mouse-left", "mouse-right", "mouse-middle"), mouse.map { it.id })
-            assertTrue(set, mouse.none { it.shown })
+            val shown = mouse.filter { it.shown }.map { it.id }.toSet()
+            // In the game: Destroy and Place on screen, Zoom in the drawer. Elsewhere, none.
+            assertEquals(set, if (set == KeySets.GAME) setOf("mouse-left", "mouse-right", "mouse-middle") else emptySet<String>(), shown)
         }
         val picked = KeyNames.ROWS.flatMap { it.toList() }
         assertTrue(listOf(KeyNames.MOUSE_LEFT, KeyNames.MOUSE_MIDDLE, KeyNames.MOUSE_RIGHT).all { it in picked })
@@ -166,7 +168,7 @@ class KeysTest {
         assertEquals("Esc", KeyNames.label(intArrayOf(KeyEvent.KEYCODE_ESCAPE)))
         assertEquals("F11", KeyNames.label(intArrayOf(KeyEvent.KEYCODE_F11)))
         assertEquals("Shift", KeyNames.label(KeyNames.withModifiers(listOf(KeyEvent.KEYCODE_SHIFT_LEFT), KeyEvent.KEYCODE_SHIFT_LEFT)))
-        assertEquals("Ctrl+Z", Keys.controls(KeySets.GAME).first { it.id == "undo" }.label)
+        assertEquals("Space", Keys.controls(KeySets.GAME).first { it.id == "space" }.label)
     }
 
     @Test fun `letters have the pale cap, modifiers and combinations the dark one`() {
@@ -206,18 +208,20 @@ class KeysTest {
             assertTrue(controls.any { (it.kind as? Kind.ToolKey)?.tool == Tool.ADJUST && it.inDrawer })
         }
         val window = Keys.controls(KeySets.WINDOW).filter { it.shown && !it.inDrawer }.map { it.id }
-        assertEquals(listOf("close", "shift", "ctrl", Keys.NUMBERS), window)
-        assertTrue(Keys.controls(KeySets.GAME).filter { it.id == "shift" || it.id == "ctrl" }.all { it.latch })
+        assertEquals(listOf("close", "shift", "x", Keys.NUMBERS), window)
+        // Sprint stays on till tapped again; Down is held, as flying down is.
+        assertTrue(Keys.controls(KeySets.GAME).first { it.id == "shift" }.latch)
+        assertFalse(Keys.controls(KeySets.GAME).first { it.id == "ctrl" }.latch)
     }
 
     @Test fun `a set's changes come back as they were saved`() {
         val before = Keys.controls(KeySets.GAME)
         before.first { it.id == "q" }.apply { x = 0.3f; y = 0.4f; scale = 1.2f; latch = true }
         before.first { it.id == "r" }.shown = false
-        before.first { it.id == "p" }.shown = true
+        before.first { it.id == "x" }.shown = true
         before.first { it.id == "alt" }.drawer = null
         before.first { it.id == "q" }.drawer = Keys.NUMBERS
-        before.first { it.id == "t" }.apply { codes = intArrayOf(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_T); units = 1.5f; shows = null }
+        before.first { it.id == "j" }.apply { codes = intArrayOf(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_T); units = 1.5f; shows = null }
         val mine = Keys.own("k3", intArrayOf(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_F), 2.25f, "set-1").apply {
             x = 0.2f; y = 0.3f; latch = true
         }
@@ -231,8 +235,8 @@ class KeysTest {
         assertEquals("Ctrl+F", back.name)
         assertEquals("set-1", back.shows)
         assertEquals(2.25f, back.units)
-        assertEquals("Ctrl+T", after.first { it.id == "t" }.label)
-        assertEquals(null, after.first { it.id == "t" }.shows)
+        assertEquals("Ctrl+T", after.first { it.id == "j" }.label)
+        assertEquals(null, after.first { it.id == "j" }.shows)
         for ((a, b) in all.zip(after)) {
             assertTrue(a.id, a.codes.contentEquals(b.codes))
             assertEquals(a.id, a.units, b.units)
@@ -253,10 +257,11 @@ class KeysTest {
         }
     }
 
-    @Test fun `C is the next weapon and Space shoots, as Factorio has them`() {
+    @Test fun `Space flies up, Ctrl down and Tab opens the inventory, as Spacebox has them`() {
         val keys = Keys.controls(KeySets.GAME)
-        assertEquals("Next weapon", keys.first { it.label == "C" }.name)
-        assertEquals("Shoot", keys.first { it.label == "Space" }.name)
+        assertEquals("Up", keys.first { it.label == "Space" }.name)
+        assertEquals("Down", keys.first { it.label == "Ctrl" }.name)
+        assertEquals(KeySets.WINDOW, keys.first { it.id == "tab" }.shows)
     }
 
     @Test fun `the keys are a thumb's size and keep off the middle third, where the game is`() {

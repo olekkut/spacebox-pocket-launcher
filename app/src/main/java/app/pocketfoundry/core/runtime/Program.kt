@@ -51,9 +51,12 @@ class Program private constructor(private val process: Process, val pid: Int) {
                                     OsConstants.SIGSEGV to "SIGSEGV", OsConstants.SIGTERM to "SIGTERM")
 
         fun start(paths: Paths, command: List<String>, log: File, environment: Map<String, String> = emptyMap(),
-                  libraryPath: List<File> = listOf(paths.lib), appendLog: Boolean = false): Program {
+                  libraryPath: List<File> = listOf(paths.lib), appendLog: Boolean = false,
+                  workDir: File? = null): Program {
             val libraries = libraryPath.joinToString(":") { it.path }
             val pb = ProcessBuilder(listOf(paths.loader.path, "--library-path", libraries) + command)
+            // Spacebox finds its Resources and Mods, and writes its worlds, relative to where it runs.
+            workDir?.let { pb.directory(it) }
             pb.environment().apply {
                 clear()
                 put("HOME", paths.home.path)

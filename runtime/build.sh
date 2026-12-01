@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 here=
 [ "$1" = --here ] && { here=1; shift; }
-PREFIX=/data/data/dev.pocketfoundry/files/usr   # where the app unpacks the runtime (core/system/Paths.kt)
+PREFIX=/data/data/dev.olekkut.sbpocket/files/usr   # where the app unpacks the runtime (core/system/Paths.kt)
 # In build order: hybris compiles against Mesa's Vulkan headers.
 PIECES="glibc mesa sdl programs hybris gles"
 
@@ -62,7 +62,7 @@ export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 if [ -n "$here" ]; then
     run() {
         env PREFIX="$PREFIX" VERSION="${VERSION:-}" SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
-            RUNTIME="$PWD" OUT="$PWD/out" WORK="$PWD/work" \
+            RUNTIME="$PWD" OUT="$PWD/out" WORK="${WORK:-$PWD/work}" \
             bash "$1/build-$1.sh"
     }
 else

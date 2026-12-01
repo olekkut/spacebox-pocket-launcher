@@ -242,8 +242,7 @@ class PointerGestures(activity: MainActivity, padMode: Boolean, private val onLo
             release()
         } else if (trackpad) {
             if (dragged) return
-            moveCursor(cursorDownX, cursorDownY)   // a tap's own wobble doesn't move it
-            click(InputStub.BUTTON_LEFT)
+            click(InputStub.BUTTON_LEFT)   // where the pointer is (trackpadMove)
             lastTapAt = SystemClock.uptimeMillis()
             lastTapX = x
             lastTapY = y
@@ -298,7 +297,7 @@ class PointerGestures(activity: MainActivity, padMode: Boolean, private val onLo
     private fun holdGesture(keys: GestureOut, gesture: Gesture): Boolean {
         val codes = keys.sends(gesture)
         if (codes.isEmpty()) return false
-        moveTo(aimX, aimY)
+        if (!trackpad) moveTo(aimX, aimY)
         keys.press(codes)
         heldCodes = codes
         return true
@@ -338,25 +337,43 @@ class PointerGestures(activity: MainActivity, padMode: Boolean, private val onLo
         }
     }
 
+    /**
+     * Spacebox: the trackpad moves the X pointer by how far the finger goes (relative motion), never to a place. In the
+     * game GLFW keeps the pointer at the window's middle and turns the camera by each move; a jump to where the app
+     * thought the cursor was would spin it. In menus the pointer moves as a laptop's does.
+     */
     private fun trackpadDown(x: Float, y: Float) {
         lastX = x
         lastY = y
         dragged = false
-        if (cursorX < 0) {
-            lorie.getLocationInWindow(location)
-            moveCursor(location[0] + lorie.width / 2f, location[1] + lorie.height / 2f)
-        }
-        cursorDownX = cursorX
-        cursorDownY = cursorY
+        restX = 0f
+        restY = 0f
     }
 
-    /** Small movements count too, for aiming: a tap puts the cursor back where it was. */
+    private var restX = 0f
+    private var restY = 0f
+
     private fun trackpadMove(x: Float, y: Float) {
         if (!dragged && hypot(x - downX, y - downY) > tapSlop) {
             dragged = true
             stopWaiting()
         }
-        moveCursor(cursorX + (x - lastX) * speed, cursorY + (y - lastY) * speed)
+        // The finger's move in the X screen's pixels: Termux:X11's own mapping, its letterboxing and scale included.
+        lorie.getLocationInWindow(location)
+        renderData.mapScreenPoint(lastX - location[0], lastY - location[1], mapped)
+        val fromX = mapped[0]
+        val fromY = mapped[1]
+        renderData.mapScreenPoint(x - location[0], y - location[1], mapped)
+        // Whole pixels go now; what's left of one waits for the next move, so a slow finger still turns.
+        restX += (mapped[0] - fromX) * speed
+        restY += (mapped[1] - fromY) * speed
+        val dx = restX.toInt()
+        val dy = restY.toInt()
+        if (dx != 0 || dy != 0) {
+            lorie.sendMouseEvent(dx.toFloat(), dy.toFloat(), InputStub.BUTTON_UNDEFINED, false, true)
+            restX -= dx
+            restY -= dy
+        }
         lastX = x
         lastY = y
     }

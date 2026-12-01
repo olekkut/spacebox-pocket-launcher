@@ -23,3 +23,7 @@ local.properties
 /art/controls/sprites/
 /art/controls/*.mp4
 /art/controls/*.png
+
+# Spacebox piece: downloaded inputs (runtime/spacebox/vendor.sha256 lists them)
+/runtime/spacebox/vendor/
+/build-out/

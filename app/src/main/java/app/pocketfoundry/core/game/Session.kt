@@ -85,7 +85,19 @@ object Session {
     private val MEMORY = mapOf("GLIBC_TUNABLES" to
                                    "glibc.malloc.mmap_threshold=1048576:glibc.malloc.trim_threshold=1048576")
     private val NO_WINDOW = listOf("Failed to create an application window", "Failed to create OpenGL context",
-                                   "Factorio crashed")
+                                   "Factorio crashed", "GLFWException", "Unhandled exception")
+    /**
+     * What Spacebox needs on the runtime: .NET without ICU (the runtime has none), the workstation GC (the server one
+     * keeps a heap per core, too much for a phone), and OpenGL 4.2 reported: Zink on a phone's Vulkan offers 3.2, short
+     * of the 3.3 to 4.2 the game's shaders ask for, though they run on it. Its bundled native libraries (GLFW, OpenAL,
+     * SkiaSharp) unpack to HOME/.net, the app's home (Program).
+     */
+    private val SPACEBOX = mapOf("DOTNET_SYSTEM_GLOBALIZATION_INVARIANT" to "1", "DOTNET_gcServer" to "0",
+                                 "MESA_GL_VERSION_OVERRIDE" to "4.2", "MESA_GLSL_VERSION_OVERRIDE" to "420",
+                                 // Android's own CA certificates, hashed as OpenSSL looks them up.
+                                 "SSL_CERT_DIR" to "/system/etc/security/cacerts")
+    /** Spacebox writes no line when its window opens: a game alive this long has one. */
+    private const val SPACEBOX_WINDOW_MS = 20_000L
 
     /** The driver check got no OpenGL from [driverName]: the game wasn't started on it, and it's passed over. */
     class NoOpenGL(driverName: String) :
@@ -321,10 +333,12 @@ object Session {
                             DebugEnv.read(context, "app")["keyboard"] == "1") -> Input.KEYS
             else -> Input.PAD
         }
+        // Spacebox has no gamepad input of the app's kind (SDL's): keyboard and mouse, from a keyboard or the screen.
+        if (input == Input.PAD) input = Input.KEYS
         val testProgram = DebugEnv.read(context, "test")["program"]?.takeIf { it.matches(TOOL_NAME) }
         val testing = testProgram != null
         val command = if (testProgram != null) listOf(paths.program(testProgram).path)
-                      else listOf(paths.gameBinary.path, "--config", paths.config.path) + gameArgs
+                      else listOf(paths.gameBinary.path) + gameArgs
         val environment = gameEnvironment(context, paths, driver)
         val applied = if (testing) DriverCheck.Applied(environment)
                       else DriverCheck.apply(context, paths, driver, environment)
@@ -339,21 +353,12 @@ object Session {
             ScreenLog.add("not started: the driver gives no OpenGL, the next game skips it")
             throw NoOpenGL(name)
         }
-        // Before the game's config and its UI scale, which follow the graphics and resolution.
         if (!testing) Drivers.useSpeedTest(context, driver)
-        val atlasCache = Settings(context).fastStart && applied.keepsCache
-        val low = Settings(context).spriteQuality == Settings.LOW
-        val maker = DriverCheck.cacheMaker(context, driver)
-        AtlasCache.prepare(context, paths, if (low) LowSprites.cacheMaker(maker) else maker, atlasCache)
-        val compression = Drivers.compression(paths, driver, applied.gpuCompression, applied.environment)
-        FactorioConfig.write(context, paths, keyboard, if (low) LowSprites.compression(compression) else compression,
-                             atlasCache, Route.of(paths, driver) == Route.MOBILEGLUES)
-        val launched = if (low) LowSprites.over(applied.environment, paths.lowSprites.path) else applied.environment
-        val uiScale = "%.4f".format(Locale.ROOT, X11Prefs(context).uiScale)
-        val started = Program.start(paths, command, paths.gameLog,
-                                    Sdl.environment(paths) + launched +
-                                        ("SDL_VIDEO_X11_SCALING_FACTOR" to uiScale),
-                                    Route.of(paths, driver).libraryPath(paths, driver))
+        // Factorio's config, sprite atlas cache and low sprites don't apply to Spacebox: it keeps its own settings.
+        SpaceboxAudio.start(paths)
+        val launched = applied.environment + SPACEBOX + SpaceboxAudio.environment(paths)
+        val started = Program.start(paths, command, paths.gameLog, Sdl.environment(paths) + launched,
+                                    Route.of(paths, driver).libraryPath(paths, driver), workDir = paths.game)
         LastRun.launched(context, driver)
         val game = Game(started, driver, testing, MemoryWatch.start(paths, started))
         this.game = game
@@ -508,7 +513,7 @@ object Session {
         val deadline = System.currentTimeMillis() + WINDOW_TIMEOUT_MS
         while (game.program.isAlive && System.currentTimeMillis() < deadline) {
             val text = runCatching { log.readText() }.getOrDefault("")
-            if (WINDOW_OPENED in text) {
+            if (WINDOW_OPENED in text || SystemClock.elapsedRealtime() - game.startedAt > SPACEBOX_WINDOW_MS) {
                 game.windowOpened = true
                 return@thread
             }

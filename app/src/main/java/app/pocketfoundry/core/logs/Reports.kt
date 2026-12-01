@@ -28,6 +28,7 @@ object Reports {
     /** Acrarium's reporter for this app: it can send reports and nothing else, as every ACRA app ships its own. */
     private const val REPORTER = "QWzL85yVnZXGkfHa:gwJdaa28uZskYImi"
     private const val TIMEOUT_MS = 20_000
+    private const val SENDING_OFF = true
 
     /**
      * Off the main thread. [driver] and [gpu] name the report's group; [ending]: how the last game ended, if it
@@ -46,6 +47,9 @@ object Reports {
      */
     internal fun post(context: Context, reporter: String, installation: String, group: String, details: String,
                       comment: String, contact: String, custom: JSONObject, logs: String?): String {
+        // Spacebox Pocket is a fork: its reports and game results must never reach Pocket Foundry's server, whose
+        // numbers are about Factorio. Logs stay on the phone (Logs -> Copy).
+        if (SENDING_OFF) throw IOException("Reports are off in Spacebox Pocket: use Logs -> Copy instead.")
         val id = UUID.randomUUID().toString()
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val report = JSONObject()

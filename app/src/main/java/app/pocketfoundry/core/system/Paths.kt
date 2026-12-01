@@ -55,10 +55,14 @@ class Paths(val files: File, nativeLibs: File) {
     /** The game's frames, counted by its SDL for the FPS counter (FrameCounter). */
     val frames = File(tmp, "pocketfoundry-frames")
 
+    /** Spacebox's Linux arm64 release, unpacked by GameImport; it writes its worlds and settings here too. */
     val game = File(files, "game")
-    val gameBinary = File(game, "bin/arm64/factorio")
+    /** Its program: .NET 10 and the game in one native file, which the loader runs as it runs Factorio. */
+    val gameBinary = File(game, "Spacebox")
+    /** The import's version and file name (GameImport). */
+    val gameInfo = File(game, "import.json")
+    // Factorio's folders, which a Spacebox import never has: the launcher draws its own look without them.
     val gameReadData = File(game, "data")
-    val gameInfo = File(gameReadData, "base/info.json")
     val baseGraphics = File(gameReadData, "base/graphics")
     val coreGraphics = File(gameReadData, "core/graphics")
     val gameStaging = File(files, "game.importing")
