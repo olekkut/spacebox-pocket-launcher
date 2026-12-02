@@ -28,7 +28,9 @@ tools/build.sh :app:assembleRelease                  # the release APK
 ```
 
 Without a local Android SDK, [tools/docker-gradle.sh](../tools/docker-gradle.sh) runs Gradle in a Debian container
-(its first lines show how).
+(its first lines show how). For quick rebuilds, build the tools image once (`docker build -t sbpocket-build
+tools/docker`) and keep the build folder in a volume (`-v sbpocket-build:/build`): the container then skips installing
+the JDK and compiles only what changed, not the whole app and the X server.
 
 The runtime's `PREFIX` in [runtime/build.sh](../runtime/build.sh) names the app id: a build with another id needs
 the runtime rebuilt for it.
