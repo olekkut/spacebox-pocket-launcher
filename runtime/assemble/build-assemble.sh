@@ -81,6 +81,32 @@ cp /usr/share/X11/locale/{locale.alias,locale.dir,compose.dir} $USR/share/X11/lo
 cp /usr/share/X11/locale/en_US.UTF-8/{XLC_LOCALE,Compose} $USR/share/X11/locale/en_US.UTF-8/
 printf '127.0.0.1 localhost\n::1 localhost\n' > $USR/etc/hosts
 
+# Licences, which travel with the binaries: each Debian package something here comes from brings its copyright file
+# (share/licenses/debian/<package>), and each piece built here its sources' licence files. The app's Licences dialog
+# lists them.
+LIC=$USR/share/licenses
+mkdir -p $LIC/debian
+{
+    for f in $(find $USR/lib -maxdepth 1 -name '*.so*' -type f -printf '%f\n'); do
+        [ -e "$DEB/$f" ] && readlink -f "$DEB/$f"
+    done
+    echo /usr/share/X11/xkb/rules/evdev
+    echo /usr/share/X11/locale/locale.alias
+} | xargs -r dpkg -S 2>/dev/null | cut -d: -f1 | tr ',' '\n' | sed 's/ //g' | sort -u | while read -r pkg; do
+    [ -f "/usr/share/doc/$pkg/copyright" ] || continue
+    mkdir -p "$LIC/debian/$pkg"
+    cp "/usr/share/doc/$pkg/copyright" "$LIC/debian/$pkg/"
+done
+mkdir -p $LIC/glibc $LIC/mesa $LIC/sdl $LIC/libhybris $LIC/vulkan-extensionlayer
+cp "$RUNTIME"/glibc/src/{COPYING.LIB,COPYINGv2,LICENSES} $LIC/glibc/
+cp "$RUNTIME/mesa/src/docs/license.rst" $LIC/mesa/
+cp -r "$RUNTIME/mesa/src/licenses/." $LIC/mesa/
+cp "$RUNTIME/sdl/src/LICENSE.txt" $LIC/sdl/
+cp "$RUNTIME"/hybris/libhybris/LICENSE.* $LIC/libhybris/
+cp "$RUNTIME"/hybris/libhybris/hybris/vulkan/compat/shaders/{NOTICE.MaliBridge,LICENSE.bcdec,LICENSE.PanVK} $LIC/libhybris/
+cp -r "$RUNTIME/hybris/vulkan-extensionlayer/LICENSES/." $LIC/vulkan-extensionlayer/
+ls $LIC/debian | tr '\n' ' '; echo
+
 # Debian's copies and glibc's come with their symbols.
 find $USR -name '*.so*' -type f -exec $STRIP --strip-unneeded {} +
 du -sh $USR/lib $USR/share

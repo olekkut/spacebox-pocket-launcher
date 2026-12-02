@@ -108,6 +108,9 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     private val credit = row(launcher) {
         add(label(launcher, "${launcher.appVersion()} · GPL-3.0 · from ", 13f, Factorio.FAINT))
         add(link(launcher, "Pocket Foundry", UPSTREAM, 13f))
+        add(label(launcher, " · ", 13f, Factorio.FAINT))
+        // Looks like the link beside it, opens the dialog instead of a page.
+        add(link(launcher, "Licences", UPSTREAM, 13f).apply { setOnClickListener { LicencesDialog(launcher).show() } })
     }
     private val importAgain = button(launcher, "Import game", size = 15f, onClick = launcher::pickGame)
     // Its name where the dropdowns beside it have theirs.

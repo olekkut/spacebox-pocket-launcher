@@ -8,8 +8,8 @@ JulioFerrero, which does the same for Factorio.
 
 ## Getting started
 
-1. Install the APK from [Releases](https://github.com/olekkut/spacebox-pocket-launcher/releases) (none yet: build it
-   yourself for now, see [Building](docs/building.md)).
+1. Install the APK from [Releases](https://github.com/olekkut/spacebox-pocket-launcher/releases/latest). Android
+   asks to allow installing from your browser or file manager the first time.
 2. Get Spacebox's **Linux arm64** build, `Spacebox_v…_linux_arm64.zip` (0.1.6 or later), and copy it to the phone.
 3. Open Pocket Launcher, tap **Import Spacebox** and pick the zip.
 4. Tap **Play**.
@@ -43,7 +43,8 @@ goes online, when you play multiplayer. The launcher can offer to download extra
 
 ## Licence
 
-GPL-3.0-only, as Pocket Foundry and Termux:X11 are ([LICENSE](LICENSE)). Changed from Pocket Foundry 0.9.5: it runs
+GPL-3.0-only, as Pocket Foundry and Termux:X11 are ([LICENSE](LICENSE)). The app shows every bundled licence in
+**Settings -> Licences**. Changed from Pocket Foundry 0.9.5: it runs
 Spacebox instead of Factorio, with its own look, sound, controls and app id; every change is in this repository's
 history after the commit `Pocket Foundry 0.9.5`.
 

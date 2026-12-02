@@ -1,0 +1,32 @@
+Pocket Launcher for Spacebox
+Copyright (C) the Pocket Launcher for Spacebox and Pocket Foundry contributors.
+Source code: https://github.com/olekkut/spacebox-pocket-launcher
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 only, as published by the Free Software Foundation (GPL-3.0, in this dialog). It comes with ABSOLUTELY NO WARRANTY.
+
+It is a modified version of Pocket Foundry (https://github.com/JulioFerrero/pocket-foundry), changed to run Spacebox instead of Factorio. Spacebox is made by PasterLak; this launcher isn't affiliated with or endorsed by PasterLak or Pocket Foundry and contains none of the game's files.
+
+
+IN THE APP
+
+- Termux:X11 (https://github.com/termux/termux-x11), with patches: GPL-3.0.
+- AndroidX libraries (appcompat and what it uses): Apache-2.0.
+- Kotlin standard library: Apache-2.0.
+- Apache Commons Compress 1.28.0: Apache-2.0.
+    Apache Commons Compress
+    Copyright 2002-2025 The Apache Software Foundation
+    This product includes software developed at The Apache Software Foundation (https://www.apache.org/).
+- Titillium Web font: SIL Open Font License 1.1.
+
+
+IN THE LINUX RUNTIME THE APP UNPACKS
+
+Each component's own licence and copyright files come with the runtime (usr/share/licenses) and are listed in this dialog as "Runtime: ...".
+
+- glibc: LGPL-2.1-or-later, with some parts under other licences (its LICENSES file).
+- Mesa: MIT, with other permissive licences for some files (license.rst).
+- SDL: zlib.
+- libhybris: Apache-2.0, with files under other licences; its Vulkan layer (GPL-3.0) includes MaliBridge by ASEbrahim.
+- Vulkan-ExtensionLayer: Apache-2.0.
+- Libraries copied from Debian 13, OpenSSL (Apache-2.0), X11, xcb, xkbcommon, libdrm and others: each package's Debian copyright file.
+- The launcher's own small programs (window manager, driver checks): GPL-3.0.
