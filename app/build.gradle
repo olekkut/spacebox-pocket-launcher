@@ -40,7 +40,7 @@ android {
     }
 
     // The release key signs debug builds too, so either installs over the other and the imported game stays.
-    // Its paths start at the repo root, as in tools/release.sh.
+    // Its paths start at the repo root.
     def signing = rootProject.file(System.getenv('POCKETFOUNDRY_SIGNING') ?: '../pocketfoundry-keys/keystore.properties')
     if (signing.exists()) {
         def key = new Properties()

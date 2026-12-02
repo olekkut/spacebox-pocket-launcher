@@ -1,74 +1,57 @@
-# Pocket Foundry
+# Pocket Launcher for Spacebox
 
-[![Release](https://img.shields.io/github/v/release/JulioFerrero/pocket-foundry)](https://github.com/JulioFerrero/pocket-foundry/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/JulioFerrero/pocket-foundry/total)](https://github.com/JulioFerrero/pocket-foundry/releases)
-[![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#getting-started)
-[![License](https://img.shields.io/github/license/JulioFerrero/pocket-foundry)](LICENSE)
-[![Website](https://img.shields.io/badge/website-pocketfoundry.dev-1f6feb)](https://pocketfoundry.dev)
-[![StandWithUkraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://github.com/vshymanskyy/StandWithUkraine/blob/main/docs/README.md)
+**Play your own copy of Spacebox on an Android phone.** The game's official Linux arm64 build runs on the phone
+itself, on its GPU: no emulation, no streaming, no game files in the app.
 
-**Play your own copy of Factorio on Android.** The official Linux ARM64 build runs on the phone itself: no
-emulation, no streaming, no game files in the app.
-
-| | |
-|---|---|
-| ![Welcome: Pocket Foundry's blueprint](fastlane/metadata/android/en-US/images/phoneScreenshots/7-welcome.jpg) | ![Importing: the blueprint built as the import goes](fastlane/metadata/android/en-US/images/phoneScreenshots/3-importing.jpg) |
-| ![Home over a factory drawn from your own copy](fastlane/metadata/android/en-US/images/phoneScreenshots/2-home.jpg) | ![Playing with the on-screen controller](fastlane/metadata/android/en-US/images/phoneScreenshots/1-playing.jpg) |
+An unofficial, fan-made launcher, built from [Pocket Foundry](https://github.com/JulioFerrero/pocket-foundry) by
+JulioFerrero, which does the same for Factorio.
 
 ## Getting started
 
-1. Install Pocket Foundry with [Obtainium](https://github.com/ImranR98/Obtainium), which also brings each new
-   version, or the APK from [Releases](https://github.com/JulioFerrero/pocket-foundry/releases).
+1. Install the APK from [Releases](https://github.com/olekkut/spacebox-pocket-launcher/releases) (none yet: build it
+   yourself for now, see [Building](docs/building.md)).
+2. Get Spacebox's **Linux arm64** build, `Spacebox_v…_linux_arm64.zip` (0.1.6 or later), and copy it to the phone.
+3. Open Pocket Launcher, tap **Import Spacebox** and pick the zip.
+4. Tap **Play**.
 
-   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22dev.pocketfoundry%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FJulioFerrero%2Fpocket-foundry%22%2C%22author%22%3A%22JulioFerrero%22%2C%22name%22%3A%22Pocket%20Foundry%22%7D"><img src="docs/badges/obtainium.png" alt="Get it on Obtainium" width="161" height="48"></a>
-
-2. Buy Factorio and download the **Linux (arm64) .tar.xz** from [factorio.com/download](https://factorio.com/download):
-   the game, not the headless server.
-3. Open Pocket Foundry, tap **Import Factorio** and pick the file.
-4. **Continue** your newest save or open the **Main menu**.
-
-Needs Android 10 or later. Pocket Foundry doesn't check for updates itself: Obtainium does. Coming from 0.8? 0.9 is a
-new app: remove the old Pocket Foundry in Obtainium and add it again.
+Needs Android 10 or later. Tested on a Pixel 8 Pro (Mali-G715, through its own Vulkan driver): the title screen runs
+at about 120-140 FPS. Other phones may work; [tell us](https://github.com/olekkut/spacebox-pocket-launcher/issues)
+how it goes.
 
 Releases are signed with the certificate whose SHA-256 is
-`0e301617d64bc294bcc2d1dbee71a8c83f8fcc7b7c3616edc26e9b2e89c7e35f`.
+`410f8ac3dda24d83b5afafc6d149ebf85a73ebda858392593c4d34751b152360`.
 
-## Phones
+## Controls
 
-92 phones play so far, and more than half of them have a Mali GPU. Pocket Foundry picks the driver for the phone's
-GPU by itself. If it doesn't start, the next game uses the next one.
+- **Trackpad:** drag anywhere to look around (relative mouse, no acceleration); tap to click.
+- **Stick:** move. **Space** up, **Ctrl** down, **Shift** sprint (stays on until tapped again), **R**.
+- **Mouse buttons:** destroy (left), place (right), zoom (middle).
+- **Top row:** Esc, Tab (inventory), J (tutorial), more keys (Q, E, F, G, M, B, N, Alt) and the number row.
 
-| GPU | Found in | Plays on | Runs with |
-|---|---|---|---|
-| Mali | MediaTek, Google Tensor, older Exynos | 47 phones, G52 to G925 | The phone's own Vulkan or OpenGL ES, or a community PanVK |
-| Adreno 6xx and newer | Snapdragon | 40 phones, 613 to 850 | Turnip, or Freedreno |
-| Xclipse | Exynos (Galaxy S24, S25, A56) | 3 phones | RADV for Xclipse |
-| PowerVR | Pixel 10, 11 | Pixel 10 Pro, Pixel 11 | The phone's own Vulkan |
-| Adreno 5xx and older | Older Snapdragon | Not tested yet | The phone's own driver, then the CPU |
+**Settings -> Edit layout** moves the keys around.
 
-**Loads, but slow?** It may be on the CPU, where the game ends up when no GPU driver starts, not even Phone's OpenGL ES.
-**Settings -> Driver** shows which one is in use and how the last game with each went.
-[Phones and drivers](docs/phones.md) has every phone, its driver and FPS.
+## Privacy
+
+Nothing leaves the phone on its own. The launcher sends no reports or statistics anywhere; its Logs screen has a
+Copy button for pasting into an [issue](https://github.com/olekkut/spacebox-pocket-launcher/issues). Only the game
+goes online, when you play multiplayer. The launcher can offer to download extra GPU drivers from Pocket Foundry's
+[driver catalog](https://github.com/JulioFerrero/pocket-foundry-drivers); it does only when you tap Download.
 
 ## More
 
-- [Playing](docs/playing.md): controls, controllers, settings, saves and game files
-- [Phones and drivers](docs/phones.md)
 - [Building and how it works](docs/building.md)
-
-Something wrong, or it works on your phone? Tap Report on the Logs screen to send the logs privately, or
-[open an issue](https://github.com/JulioFerrero/pocket-foundry/issues) with what the Logs screen shows (its Copy button
-takes it all). Nothing leaves the phone on its own: reports go only when you tap Send, and the game results Pocket
-Foundry asks to share after your first game only once you say yes ([what they hold](docs/playing.md#settings),
-[privacy](https://pocketfoundry.dev/privacy/)).
 
 ## Licence
 
-GPL-3.0-only, as Termux:X11 is. Also bundled: glibc (LGPL-2.1), Mesa (MIT), SDL (zlib), liblzma (0BSD),
-Titillium Web (OFL-1.1), Apache Commons Compress and AndroidX (Apache-2.0). The phone's own drivers load through
+GPL-3.0-only, as Pocket Foundry and Termux:X11 are ([LICENSE](LICENSE)). Changed from Pocket Foundry 0.9.5: it runs
+Spacebox instead of Factorio, with its own look, sound, controls and app id; every change is in this repository's
+history after the commit `Pocket Foundry 0.9.5`.
+
+Also bundled: glibc (LGPL-2.1), Mesa (MIT), SDL (zlib), OpenSSL (Apache-2.0), liblzma (0BSD), Titillium Web
+(OFL-1.1), Apache Commons Compress and AndroidX (Apache-2.0). The phone's own drivers load through
 [libhybris](https://github.com/taowen/libhybris) (Apache-2.0), whose Vulkan libraries (GPL-3.0) include
 [MaliBridge by ASEbrahim](https://github.com/ASEbrahim/MaliBridge), and older phones' drivers get Khronos's timeline
 semaphore layer from [Vulkan-ExtensionLayer](https://github.com/KhronosGroup/Vulkan-ExtensionLayer) (Apache-2.0).
 
-Factorio is © Wube Software. Pocket Foundry isn't affiliated with Wube and includes none of its files; the game
-screenshots, the launcher's panels and buttons and the Home screen show art from the player's own copy.
+Spacebox is made by PasterLak. This launcher isn't affiliated with or endorsed by PasterLak or Pocket Foundry, and
+includes none of the game's files: each player imports their own copy.

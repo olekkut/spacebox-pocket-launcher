@@ -258,7 +258,7 @@ object Keys {
                                     places = inDrawer(NUMBERS, KeySets.GAME, KeySets.WINDOW))
 
     /**
-     * Where the keys are, for the thumbs of a phone held sideways (docs/playing.md): the middle third is the game's and
+     * Where the keys are, for the thumbs of a phone held sideways: the middle third is the game's and
      * the hardest to reach, so the keys keep to the sides and off Factorio's own panels (the minimap at the top right,
      * the shortcut bar and the quickbar along the bottom, the weapons at the bottom left). The right thumb has E, F, Q
      * and R left of the minimap, R nearest; the left, the stick and Shift and Ctrl beside it; the keys pressed least

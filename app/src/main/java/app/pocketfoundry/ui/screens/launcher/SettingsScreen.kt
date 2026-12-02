@@ -13,7 +13,7 @@ import app.pocketfoundry.core.game.Session
 import app.pocketfoundry.core.logs.GameResults
 import app.pocketfoundry.core.logs.Reports
 import app.pocketfoundry.core.saves.GameFilesProvider
-import app.pocketfoundry.core.system.GITHUB
+import app.pocketfoundry.core.system.UPSTREAM
 import app.pocketfoundry.core.system.Paths
 import app.pocketfoundry.core.runtime.Runtime
 import app.pocketfoundry.core.system.ResolutionScale
@@ -107,7 +107,7 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     // Up by the title, out of the bar below: on a narrow phone the bar has no room for it.
     private val credit = row(launcher) {
         add(label(launcher, "${launcher.appVersion()} · GPL-3.0 · from ", 13f, Factorio.FAINT))
-        add(link(launcher, "Pocket Foundry", GITHUB, 13f))
+        add(link(launcher, "Pocket Foundry", UPSTREAM, 13f))
     }
     private val importAgain = button(launcher, "Import game", size = 15f, onClick = launcher::pickGame)
     // Its name where the dropdowns beside it have theirs.

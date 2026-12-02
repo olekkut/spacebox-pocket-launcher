@@ -23,7 +23,7 @@ import java.util.UUID
  */
 object Reports {
     /** pocketfoundry-site's privacy page: what reports and results hold, where they go, how long they stay. */
-    const val PRIVACY = "$WEBSITE/privacy/"
+    const val PRIVACY = "$WEBSITE#privacy"
     private const val URL = "https://reports.pocketfoundry.dev/report"
     /** Acrarium's reporter for this app: it can send reports and nothing else, as every ACRA app ships its own. */
     private const val REPORTER = "QWzL85yVnZXGkfHa:gwJdaa28uZskYImi"

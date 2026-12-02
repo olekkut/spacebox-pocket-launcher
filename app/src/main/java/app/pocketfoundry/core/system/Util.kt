@@ -30,9 +30,12 @@ fun <T> background(name: String, work: () -> T, onDone: (Result<T>) -> Unit) {
 
 val Context.isDebuggable get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
-const val REPOSITORY = "JulioFerrero/pocket-foundry"
+/** This fork's repository: issues, the GitHub button and the privacy note. */
+const val REPOSITORY = "olekkut/spacebox-pocket-launcher"
 const val GITHUB = "https://github.com/$REPOSITORY"
-const val WEBSITE = "https://pocketfoundry.dev"
+const val WEBSITE = GITHUB
+/** Pocket Foundry, the project this launcher is built from (the credit in Settings). */
+const val UPSTREAM = "https://github.com/JulioFerrero/pocket-foundry"
 
 private const val STOCK = 0xa5013371.toInt()
 
