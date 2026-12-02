@@ -31,6 +31,7 @@ import app.pocketfoundry.core.game.FrameCounter
 import app.pocketfoundry.core.stats.StatsSampler
 import app.pocketfoundry.core.stats.batteryTemperature
 import app.pocketfoundry.core.game.Session
+import app.pocketfoundry.ui.controller.GyroLook
 import app.pocketfoundry.ui.controller.InputRouter
 import app.pocketfoundry.ui.controller.PointerGestures
 import app.pocketfoundry.core.system.mainHandler
@@ -111,6 +112,7 @@ object GameScreens : Application.ActivityLifecycleCallbacks {
         val screen = screens[activity]
         screen?.border?.apply()
         screen?.showOverlay(activity)
+        screen?.gyro?.start()
         if (editorRequested) {
             editorRequested = false
             screen?.view?.startEditing()
@@ -147,6 +149,8 @@ private class GameScreen(activity: MainActivity) {
     }
     private val launcher = { toLauncher(activity) }
     private val pads = Gamepads(activity, launcher) { view.padInHand = it }
+    /** Still while the editor or a launcher panel is up, and in the inventory, where it would drag the cursor about. */
+    val gyro = GyroLook(activity) { view.panelOpen || view.windowOpen }
     val border = GameBorder(activity)
 
     init {
@@ -189,6 +193,7 @@ private class GameScreen(activity: MainActivity) {
     }
 
     fun pause() {
+        gyro.stop()
         view.releaseAll()
         gestures.cancel()
         pads.release()

@@ -79,7 +79,7 @@ class KeysTest {
             val mouse = Keys.controls(set, trackpad = true).filter { it.codes.any(KeyNames::isMouse) }
             assertEquals(set, listOf("mouse-left", "mouse-right", "mouse-middle"), mouse.map { it.id })
             val shown = mouse.filter { it.shown }.map { it.id }.toSet()
-            // In the game: Destroy and Place on screen, Zoom in the drawer. Elsewhere, none.
+            // In the game: Destroy and Place on screen, Ping in the drawer. Elsewhere, none.
             assertEquals(set, if (set == KeySets.GAME) setOf("mouse-left", "mouse-right", "mouse-middle") else emptySet<String>(), shown)
         }
         val picked = KeyNames.ROWS.flatMap { it.toList() }
@@ -208,7 +208,8 @@ class KeysTest {
             assertTrue(controls.any { (it.kind as? Kind.ToolKey)?.tool == Tool.ADJUST && it.inDrawer })
         }
         val window = Keys.controls(KeySets.WINDOW).filter { it.shown && !it.inDrawer }.map { it.id }
-        assertEquals(listOf("close", "shift", "x", Keys.NUMBERS), window)
+        // Shift moves a stack, Ctrl takes half, Alt splits it.
+        assertEquals(listOf("close", "ctrl", "shift", "alt", "x", Keys.NUMBERS), window)
         // Sprint stays on till tapped again; Down is held, as flying down is.
         assertTrue(Keys.controls(KeySets.GAME).first { it.id == "shift" }.latch)
         assertFalse(Keys.controls(KeySets.GAME).first { it.id == "ctrl" }.latch)

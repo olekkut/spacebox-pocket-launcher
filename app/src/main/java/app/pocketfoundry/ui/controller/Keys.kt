@@ -275,9 +275,12 @@ object Keys {
     private const val BOTTOM_Y = 0.9278f
 
     /**
-     * Spacebox's keys (its Resources/default_input.json): W A S D on the stick, Space and Ctrl up and down, Shift to
-     * sprint, the left button destroys and shoots, the right places and uses, Tab the inventory. A finger anywhere else
-     * turns the camera (Settings.touch TRACKPAD); a tap there is a left click.
+     * Spacebox's keys, as its Controls screen lists them: W A S D on the stick, Space and Ctrl up and down, Shift to
+     * sprint, the left button destroys and shoots, the right places and uses, the middle pings, Tab the inventory. The
+     * drawer has the rest of what's played with: roll (Q, E), zoom and dampeners (Z), the camera's view (V), chat (T),
+     * turning a block (Shift+R) and its automatic orientation (Ctrl+R). In the inventory Shift moves a stack, Ctrl takes
+     * half and Alt splits it. A finger anywhere else turns the camera (Settings.touch TRACKPAD); a tap there is a left
+     * click.
      */
     val catalog: List<Def> = listOf(
         key("esc", "Menu", KeyEvent.KEYCODE_ESCAPE, shows = KeySets.GAME,
@@ -289,7 +292,8 @@ object Keys {
         key("close", "Close", KeyEvent.KEYCODE_TAB, shows = KeySets.WINDOW,
             places = at(0.2109f, BOTTOM_Y, KeySets.WINDOW)),
         key("space", "Up", KeyEvent.KEYCODE_SPACE, units = 1.5f, places = at(RIGHTMOST_X, UPPER_Y, KeySets.GAME)),
-        key("ctrl", "Down", KeyEvent.KEYCODE_CTRL_LEFT, units = 1.5f, places = at(LEFT_X, UPPER_Y, KeySets.GAME)),
+        key("ctrl", "Down", KeyEvent.KEYCODE_CTRL_LEFT, units = 1.5f,
+            places = at(LEFT_X, UPPER_Y, KeySets.GAME) + at(0.352f, BOTTOM_Y, KeySets.WINDOW)),
         key("shift", "Sprint", KeyEvent.KEYCODE_SHIFT_LEFT, units = 1.5f, latch = true,
             places = at(LEFT_X, LOWER_Y, KeySets.GAME) + at(0.047f, BOTTOM_Y, KeySets.WINDOW)),
         key("r", "Rotate", KeyEvent.KEYCODE_R, places = at(RIGHT_X, UPPER_Y, KeySets.GAME)),
@@ -297,7 +301,7 @@ object Keys {
         key("mouse-left", "Destroy", KeyNames.MOUSE_LEFT, units = 1.5f, places = at(RIGHT_X, LOWER_Y, KeySets.GAME)),
         key("mouse-right", "Place", KeyNames.MOUSE_RIGHT, units = 1.5f,
             places = at(RIGHTMOST_X, LOWER_Y, KeySets.GAME)),
-        key("mouse-middle", "Zoom", KeyNames.MOUSE_MIDDLE, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("mouse-middle", "Ping", KeyNames.MOUSE_MIDDLE, places = inDrawer(DRAWER, KeySets.GAME)),
         key("q", "Roll left", KeyEvent.KEYCODE_Q, places = inDrawer(DRAWER, KeySets.GAME)),
         key("e", "Roll right", KeyEvent.KEYCODE_E, places = inDrawer(DRAWER, KeySets.GAME)),
         key("f", "Flashlight", KeyEvent.KEYCODE_F, places = inDrawer(DRAWER, KeySets.GAME)),
@@ -305,7 +309,15 @@ object Keys {
         key("m", "Magnet", KeyEvent.KEYCODE_M, places = inDrawer(DRAWER, KeySets.GAME)),
         key("b", "Ships", KeyEvent.KEYCODE_B, places = inDrawer(DRAWER, KeySets.GAME)),
         key("n", "Waypoints", KeyEvent.KEYCODE_N, places = inDrawer(DRAWER, KeySets.GAME)),
-        key("alt", "Slow walk", KeyEvent.KEYCODE_ALT_LEFT, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("z", "Zoom", KeyEvent.KEYCODE_Z, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("v", "View", KeyEvent.KEYCODE_V, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("t", "Chat", KeyEvent.KEYCODE_T, places = inDrawer(DRAWER, KeySets.GAME)),
+        key("shift-r", "Turn block", KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_R,
+            places = inDrawer(DRAWER, KeySets.GAME)),
+        key("ctrl-r", "Auto orient", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_R,
+            places = inDrawer(DRAWER, KeySets.GAME)),
+        key("alt", "Alt use", KeyEvent.KEYCODE_ALT_LEFT,
+            places = inDrawer(DRAWER, KeySets.GAME) + at(0.432f, BOTTOM_Y, KeySets.WINDOW)),
         key("x", "Delete item", KeyEvent.KEYCODE_X, places = at(0.136f, BOTTOM_Y, KeySets.WINDOW)),
         Def("stick", Kind.KeyStick, "Stick", icon = KeyIcon.STICK, size = STICK,
             places = at(0.095f, 0.66f, KeySets.GAME, KeySets.MAP, OWN_SETS)),

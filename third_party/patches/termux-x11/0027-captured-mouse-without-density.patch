@@ -1,0 +1,18 @@
+Spacebox Pocket: a mouse under pointer capture moves the X pointer by its own counts, not times the screen's
+density (3 to 4 on a phone), which spun a game's camera at the slightest move.
+
+--- a/lorie/src/main/java/com/termux/x11/input/TouchInputHandler.java
++++ b/lorie/src/main/java/com/termux/x11/input/TouchInputHandler.java
+@@ -1051,8 +1051,10 @@
+                             break;
+                     }
+ 
+-                    x *= mInjector.capturedPointerSpeedFactor * mMetrics.density;
+-                    y *= mInjector.capturedPointerSpeedFactor * mMetrics.density;
++                    // A mouse moves the X pointer by its own counts, as on a desktop: times the screen's density, a phone's 3 to 4,
++                    // a game's camera spun at the slightest move.
++                    x *= mInjector.capturedPointerSpeedFactor;
++                    y *= mInjector.capturedPointerSpeedFactor;
+ 
+                     mInjector.sendCursorMove(x, y, true);
+                     if (axis_relative_x && mTouchpadHandler != null)

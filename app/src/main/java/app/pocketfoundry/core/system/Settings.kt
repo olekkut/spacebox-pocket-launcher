@@ -28,6 +28,8 @@ class Settings(context: Context) {
     var controllerButtons by prefs.string("controllerButtons", "{}")
     /** How far the trackpad moves the cursor for a finger's movement, in percent: one of TRACKPAD_SPEEDS. */
     var trackpadSpeed by prefs.int("trackpadSpeed", 150)
+    /** Turning the phone turns the camera (GyroLook), in percent of its speed: one of GYRO_SPEEDS, 0 off. */
+    var gyroSpeed by prefs.int("gyroSpeed", 0)
     /** How long a finger stays still before it long presses, in milliseconds, 0 for never: one of LONG_PRESSES. */
     var longPress by prefs.int("longPressMs", 300)
     /**
@@ -116,6 +118,7 @@ class Settings(context: Context) {
         fun spriteName(spriteQuality: String) = spriteQuality.replaceFirstChar(Char::uppercase)
         val FRAME_RATES = listOf(30, 60)
         val TRACKPAD_SPEEDS = listOf(100, 150, 200, 300)
+        val GYRO_SPEEDS = listOf(0, 50, 100, 200, 400)
         const val ASK = "ask"
         const val ON = "on"
         const val OFF = "off"

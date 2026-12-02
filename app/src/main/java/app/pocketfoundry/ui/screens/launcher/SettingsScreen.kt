@@ -1,5 +1,6 @@
 package app.pocketfoundry.ui.screens.launcher
 
+import android.content.pm.PackageManager
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
@@ -94,6 +95,15 @@ class SettingsScreen(private val launcher: LauncherActivity) {
         settings.trackpadSpeed = Settings.TRACKPAD_SPEEDS[it]
     }
     private val trackpadSpeedRow by lazy { dropdownSetting("Trackpad speed", trackpadSpeed) }
+    private val gyroSpeed = Dropdown(launcher, Settings.GYRO_SPEEDS.map { if (it == 0) "Off" else speedName(it) }) {
+        settings.gyroSpeed = Settings.GYRO_SPEEDS[it]
+    }
+    /** Only on a phone with a gyroscope. */
+    private val gyroRow by lazy {
+        dropdownSetting("Gyroscope look", gyroSpeed).apply {
+            shown = launcher.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_GYROSCOPE)
+        }
+    }
     // What a long press does depends on the controls (X with the gamepad's, Mouse & keys' as the editor's Touch has
     // it): only its wait is set here, which Touch shows too.
     private val longPress = Dropdown(launcher, Settings.LONG_PRESSES.map(Settings::longPressName)) {
@@ -171,6 +181,7 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     private fun controlsPage() = page(
         setting("Touch", touch),
         trackpadSpeedRow,
+        gyroRow,
         dropdownSetting("Long press", longPress),
         checkSetting("Vibration", settings.vibration) { settings.vibration = it },
         setting("Layout", FrameLayout(launcher).apply { add(editLayout, WRAP, 40, Gravity.END) }))
@@ -257,6 +268,7 @@ class SettingsScreen(private val launcher: LauncherActivity) {
         touch.selected = Settings.TOUCHES.indexOf(settings.touch).coerceAtLeast(0)
         controls.selected = Settings.CONTROLS.indexOf(settings.controls).coerceAtLeast(0)
         trackpadSpeed.selected = Settings.TRACKPAD_SPEEDS.indexOf(settings.trackpadSpeed).coerceAtLeast(0)
+        gyroSpeed.selected = Settings.GYRO_SPEEDS.indexOf(settings.gyroSpeed).coerceAtLeast(0)
         trackpadSpeedRow.shown = settings.touch != Settings.DIRECT
         longPress.selected = Settings.LONG_PRESSES.indexOf(settings.longPress).coerceAtLeast(0)
         showOverlay()

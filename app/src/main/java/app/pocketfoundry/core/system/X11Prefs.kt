@@ -54,6 +54,13 @@ class X11Prefs(private val context: Context) {
             prefs.edit().putBoolean("hardwareKbdScancodesWorkaround", false).putBoolean("enforceCharBasedInput", false)
                 .putBoolean("pocketFoundryKeys", true).remove("pocketFoundryCharInput").apply()
         }
+        // A mouse captured, so the game gets its motion: uncaptured, Termux:X11 sends where Android's pointer is, which
+        // the game's re-centring doesn't move, and the camera spins (a phone on a monitor). Own flag, for installs
+        // from before.
+        if (!prefs.getBoolean("pocketLauncherMouse", false)) {
+            prefs.edit().putBoolean("pointerCapture", true).putInt("capturedPointerSpeedFactor", 100)
+                .putBoolean("pocketLauncherMouse", true).apply()
+        }
         // Written once so later changes stick. touchMode 3 is Direct touch: taps click where you touch.
         if (!prefs.getBoolean("pocketFoundryDefaults", false)) {
             prefs.edit()

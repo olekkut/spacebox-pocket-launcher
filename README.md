@@ -23,8 +23,8 @@ JulioFerrero, which does the same for Factorio.
 4. Tap **Play**.
 
 Needs Android 10 or later. Tested on a Pixel 8 Pro (Mali-G715, through its own Vulkan driver): the title screen runs
-at about 120-140 FPS. Other phones may work; [tell us](https://github.com/olekkut/spacebox-pocket-launcher/issues)
-how it goes.
+at about 120-140 FPS; and a moto g54 5G (PowerVR BXM-8-256): about 20-25 FPS. Other phones may work;
+[tell us](https://github.com/olekkut/spacebox-pocket-launcher/issues) how it goes.
 
 Releases are signed with the certificate whose SHA-256 is
 `410f8ac3dda24d83b5afafc6d149ebf85a73ebda858392593c4d34751b152360`.
@@ -33,8 +33,12 @@ Releases are signed with the certificate whose SHA-256 is
 
 - **Trackpad:** drag anywhere to look around (relative mouse, no acceleration); tap to click.
 - **Stick:** move. **Space** up, **Ctrl** down, **Shift** sprint (stays on until tapped again), **R**.
-- **Mouse buttons:** destroy (left), place (right), zoom (middle).
-- **Top row:** Esc, Tab (inventory), J (tutorial), more keys (Q, E, F, G, M, B, N, Alt) and the number row.
+- **Mouse buttons:** destroy and shoot (left), place and use (right), ping (middle).
+- **Top row:** Esc, Tab (inventory), J (tutorial), more keys (roll Q/E, zoom Z, view V, chat T, F, G, M, B, N, Alt,
+  Shift+R, Ctrl+R) and the number row. In the inventory: Shift, Ctrl and Alt to move, halve and split stacks.
+- **Gyroscope look** (Settings -> Controls, off by default): turn the phone to aim; the trackpad still works with it.
+- **Mouse and keyboard** (USB, Bluetooth, or a phone in desktop mode on a monitor): work as on a PC; the mouse is
+  captured while the game has it.
 
 **Settings -> Edit layout** moves the keys around.
 
