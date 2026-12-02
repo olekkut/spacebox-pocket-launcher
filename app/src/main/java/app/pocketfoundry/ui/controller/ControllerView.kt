@@ -59,6 +59,8 @@ class ControllerView(context: Context, private val input: Input, private val cou
     private val counterBox = RectF()
 
     var onKeyboard: () -> Unit = {}
+    /** The drawer's Gyro look and Tilt roll keys: [Tool.GYRO] or [Tool.TILT], to turn on or off. */
+    var onSensorTool: (Tool) -> Unit = {}
     /** The editor's Done, its layout saved: the editor without a game closes (LayoutActivity). */
     var onEditorDone: (() -> Unit)? = null
 
@@ -85,6 +87,17 @@ class ControllerView(context: Context, private val input: Input, private val cou
     fun reload() {
         layout.load()
         counter.moveTo(layout.counter, layout.counterScale)
+        invalidate()
+    }
+
+    /**
+     * A keyboard came or went: with one the on-screen keys step aside (Show brings them back), without one they're up
+     * again. Not saved: the player's own Hide is.
+     */
+    fun keyboardAttached(attached: Boolean) {
+        if (editor.active) return
+        releaseAll()
+        layout.hidden = attached
         invalidate()
     }
 
@@ -231,6 +244,7 @@ class ControllerView(context: Context, private val input: Input, private val cou
             Tool.KEYBOARD -> onKeyboard()
             Tool.HIDE -> { releaseAll(); layout.hidden = true; layout.save() }
             Tool.SHOW -> { layout.hidden = false; layout.save() }
+            Tool.GYRO, Tool.TILT -> onSensorTool(tool)
             else -> {
                 editor.use(tool)
                 if (!editor.active) {

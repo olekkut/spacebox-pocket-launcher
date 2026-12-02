@@ -1,0 +1,105 @@
+Pocket Launcher: the X server counts the game's frames into the file POCKETFOUNDRY_FRAMES names, for the app's
+overlay, as the runtime's SDL does for Factorio: Spacebox draws through its own GLFW and never reaches that SDL.
+
+--- a/lorie/src/main/cpp/lorie/InitOutput.c
++++ b/lorie/src/main/cpp/lorie/InitOutput.c
+@@ -27,6 +27,10 @@
+ #include <dlfcn.h>
+ #include <stdarg.h>
+ #include <stdio.h>
++#include <fcntl.h>
++#include <string.h>
++#include <time.h>
++#include <unistd.h>
+ #include "fb.h"
+ #include "inputstr.h"
+ #include "mipointer.h"
+@@ -574,6 +578,68 @@ static void lorieBlockHandler(__unused void *data, __unused void *timeout) {
+     ddxRequestDone();
+ }
+ 
++/* Pocket Launcher: the game's frames for the app's overlay (FrameCounter), in the file POCKETFOUNDRY_FRAMES names and
++ * in the layout the runtime's SDL writes it: Spacebox draws through its own GLFW, which never reaches that SDL, so the
++ * overlay had no FPS. A frame is a present the game flipped, or, where it only draws (a CPU driver), a refresh its
++ * drawing changed. */
++struct lorieFrameStamp {
++    char magic[4];
++    uint32_t frames;
++    int64_t swapped_ns;
++    uint32_t sequence;
++    uint32_t phone_boosts;
++    uint32_t longest_frame_us;
++    uint32_t unused;
++};
++static int lorieFlipsSinceRedraw = 0;
++
++static void lorieCountFrame(void) {
++    static Bool looked = FALSE;
++    static struct lorieFrameStamp *stamp = NULL;
++    static int64_t last_ns = 0, second_ns = 0, longest_ns = 0;
++    struct timespec now;
++    int64_t now_ns;
++    Bool second;
++
++    if (!looked) {
++        const char *path = getenv("POCKETFOUNDRY_FRAMES");
++        looked = TRUE;
++        if (path) {
++            int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
++            if (fd >= 0) {
++                void *map = ftruncate(fd, sizeof(*stamp)) == 0 ?
++                    mmap(NULL, sizeof(*stamp), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) : MAP_FAILED;
++                close(fd);
++                if (map != MAP_FAILED) {
++                    stamp = map;
++                    memset(stamp, 0, sizeof(*stamp));
++                    memcpy(stamp->magic, "PFF3", 4);
++                }
++            }
++        }
++    }
++    if (!stamp)
++        return;
++    clock_gettime(CLOCK_MONOTONIC, &now);
++    now_ns = (int64_t) now.tv_sec * 1000000000 + now.tv_nsec;
++    if (last_ns && now_ns - last_ns > longest_ns)
++        longest_ns = now_ns - last_ns;
++    last_ns = now_ns;
++    if (!second_ns)
++        second_ns = now_ns;
++    second = now_ns - second_ns >= 1000000000;
++    /* Odd while the count and its time change, so the app never pairs one frame's count with another's time. */
++    __atomic_add_fetch(&stamp->sequence, 1, __ATOMIC_ACQ_REL);
++    __atomic_store_n(&stamp->swapped_ns, now_ns, __ATOMIC_RELAXED);
++    __atomic_add_fetch(&stamp->frames, 1, __ATOMIC_RELAXED);
++    if (second) {
++        __atomic_store_n(&stamp->longest_frame_us, (uint32_t) (longest_ns / 1000), __ATOMIC_RELAXED);
++        longest_ns = 0;
++        second_ns = now_ns;
++    }
++    __atomic_add_fetch(&stamp->sequence, 1, __ATOMIC_RELEASE);
++}
++
+ static Bool lorieRedraw(__unused ClientPtr pClient, __unused void *closure) {
+     int status, nonEmpty;
+     LoriePixmapPriv* priv;
+@@ -615,7 +681,10 @@ static Bool lorieRedraw(__unused ClientPtr pClient, __unused void *closure) {
+         DamageEmpty(pvfb->damage);
+         pvfb->state->drawRequested = TRUE;
+         lorieUpdatedFrames++;
++        if (!lorieFlipsSinceRedraw)
++            lorieCountFrame();
+     }
++    lorieFlipsSinceRedraw = 0;
+ 
+     if (pvfb->state->drawRequested || pvfb->state->cursor.moved || pvfb->state->cursor.updated) {
+         pvfb->state->rootWindowTextureID = LorieBuffer_description(priv->buffer)->id;
+@@ -1018,6 +1087,8 @@ Bool loriePresentFlip(__unused RRCrtcPtr crtc, __unused uint64_t event_id, __unu
+ 
+     lorieRegisterBuffer(priv->buffer);
+     lorieFlippedFrames++;
++    lorieFlipsSinceRedraw++;
++    lorieCountFrame();
+     return TRUE;
+ }
+ 

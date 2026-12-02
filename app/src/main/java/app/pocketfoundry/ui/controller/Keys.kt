@@ -33,6 +33,10 @@ enum class KeyIcon(val path: String, val stroke: Float = 2f) {
     DOTS("M4 10h.01M10 10h.01M16 10h.01", stroke = 3.4f),
     EDIT("M3 6h14M3 10h14M3 14h14M7 4.5v3M13 8.5v3M9 12.5v3"),
     HIDE("M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6zM10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M4 16L16 4"),
+    /** Gyroscope look: a phone upright, turned either way. */
+    GYRO("M8.2 4.5h3.6a1.2 1.2 0 0 1 1.2 1.2v8.6a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2V5.7a1.2 1.2 0 0 1 1.2-1.2zM4.2 6.5a6 6 0 0 0 0 7M15.8 6.5a6 6 0 0 1 0 7M2.8 12.4l1.4 1.1l1.2-1.4M17.2 12.4l-1.4 1.1l-1.2-1.4", stroke = 1.6f),
+    /** Tilt to roll: a phone on its side, tipped, over a level line. */
+    TILT("M4.6 8.4l9.2-3.3a1.2 1.2 0 0 1 1.5.7l1.4 3.8a1.2 1.2 0 0 1-.7 1.5l-9.2 3.3a1.2 1.2 0 0 1-1.5-.7L3.9 9.9a1.2 1.2 0 0 1 .7-1.5zM2.5 17h15", stroke = 1.6f),
     /** The stick, in the editor's list: it's drawn as itself on screen. */
     STICK("M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6"),
     /** The editor's New key. */
@@ -336,6 +340,10 @@ object Keys {
             places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP, OWN_SETS)),
         Def("hide", Kind.ToolKey(Tool.HIDE), "Hide keys", icon = KeyIcon.HIDE,
             places = inDrawer(DRAWER, KeySets.GAME, KeySets.MAP, OWN_SETS)),
+        Def("gyro", Kind.ToolKey(Tool.GYRO), "Gyro look", icon = KeyIcon.GYRO,
+            places = inDrawer(DRAWER, KeySets.GAME, OWN_SETS)),
+        Def("tilt", Kind.ToolKey(Tool.TILT), "Tilt roll", icon = KeyIcon.TILT,
+            places = inDrawer(DRAWER, KeySets.GAME, OWN_SETS)),
         Def(DRAWER, Kind.Drawer(), "More", icon = KeyIcon.DOTS,
             places = at(0.4198f, ROW_Y, KeySets.GAME, KeySets.MAP, OWN_SETS)),
         // A phone's numpad: 1 2 3, 4 5 6, 7 8 9, then Backspace, 0 and Enter.

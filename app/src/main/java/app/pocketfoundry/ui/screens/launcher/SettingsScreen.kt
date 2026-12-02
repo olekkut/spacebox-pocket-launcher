@@ -1,6 +1,10 @@
 package app.pocketfoundry.ui.screens.launcher
 
+import android.content.ClipboardManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.widget.Toast
+import app.pocketfoundry.ui.controller.LayoutSharing
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
@@ -110,6 +114,21 @@ class SettingsScreen(private val launcher: LauncherActivity) {
         settings.longPress = Settings.LONG_PRESSES[it]
     }
     private val editLayout = button(launcher, "Edit layout", size = 15f, onClick = launcher::editLayout)
+    /** The layout as text, to post anywhere (LayoutSharing). */
+    private val shareLayout = button(launcher, "Share", size = 15f) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "Pocket Launcher layout")
+            .putExtra(Intent.EXTRA_TEXT, LayoutSharing.text(launcher))
+        runCatching { launcher.startActivity(Intent.createChooser(send, "Share the layout")) }
+    }
+    /** A layout someone shared, copied from wherever it was posted. */
+    private val pasteLayout = button(launcher, "Paste", size = 15f) {
+        val clip = launcher.getSystemService(ClipboardManager::class.java).primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(launcher)?.toString().orEmpty()
+        val loaded = LayoutSharing.load(launcher, text)
+        Toast.makeText(launcher, if (loaded) "Layout pasted: the next game has it." else
+            "No layout on the clipboard: copy a shared one first.", Toast.LENGTH_LONG).show()
+    }
     // The first controller connected: a handheld's own, or the one plugged in.
     private val controllerButtons = button(launcher, "Change", size = 15f) {
         gamepads(launcher).firstOrNull()?.let { ButtonsDialog(launcher, it).show() }
@@ -182,9 +201,14 @@ class SettingsScreen(private val launcher: LauncherActivity) {
         setting("Touch", touch),
         trackpadSpeedRow,
         gyroRow,
+        checkSetting("Tilt to roll", settings.tiltRoll) { settings.tiltRoll = it },
         dropdownSetting("Long press", longPress),
         checkSetting("Vibration", settings.vibration) { settings.vibration = it },
-        setting("Layout", FrameLayout(launcher).apply { add(editLayout, WRAP, 40, Gravity.END) }))
+        setting("Layout", row(launcher) {
+            add(shareLayout, WRAP, 40)
+            add(pasteLayout, WRAP, 40, start = 8)
+            add(editLayout, WRAP, 40, start = 8)
+        }))
 
     // Fast start keeps Factorio's sprite atlas, and results are never sent from this fork (Reports): neither is here.
     private fun otherPage() = page(

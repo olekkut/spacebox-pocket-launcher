@@ -30,6 +30,10 @@ class Settings(context: Context) {
     var trackpadSpeed by prefs.int("trackpadSpeed", 150)
     /** Turning the phone turns the camera (GyroLook), in percent of its speed: one of GYRO_SPEEDS, 0 off. */
     var gyroSpeed by prefs.int("gyroSpeed", 0)
+    /** The gyroscope's speed before the game's Gyro key turned it off: the key turns it back on at this. */
+    var gyroLastSpeed by prefs.int("gyroLastSpeed", 100)
+    /** Tilting the phone as a steering wheel rolls the ship or the player: holds Q or E (TiltRoll). */
+    var tiltRoll by prefs.bool("tiltRoll", false)
     /** How long a finger stays still before it long presses, in milliseconds, 0 for never: one of LONG_PRESSES. */
     var longPress by prefs.int("longPressMs", 300)
     /**

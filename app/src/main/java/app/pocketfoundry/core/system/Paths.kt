@@ -80,6 +80,10 @@ class Paths(val files: File, nativeLibs: File) {
     val driverStaging = File(files, "driver.importing")
     val debugEnv = File(files, "debug.env")
     val home = File(files, "home")
+    /** Spacebox's own data on Linux (XDG's data home): Worlds, Structures (.sbs), Multiplayer, Settings.json. */
+    val spaceboxData = File(home, ".local/share/Spacebox")
+    /** The game's Mods, beside its program: Extensions, GameSets, Languages, TexturePacks. */
+    val gameMods = File(game, "Mods")
 
     val logs = File(files, "logs")
     val gameLog = File(logs, "game.log")

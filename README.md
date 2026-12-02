@@ -37,15 +37,26 @@ Releases are signed with the certificate whose SHA-256 is
 - **Top row:** Esc, Tab (inventory), J (tutorial), more keys (roll Q/E, zoom Z, view V, chat T, F, G, M, B, N, Alt,
   Shift+R, Ctrl+R) and the number row. In the inventory: Shift, Ctrl and Alt to move, halve and split stacks.
 - **Gyroscope look** (Settings -> Controls, off by default): turn the phone to aim; the trackpad still works with it.
+  **Tilt to roll**: turn the phone like a steering wheel to roll (Q/E). Both have an on/off key in the top row's
+  more keys.
 - **Mouse and keyboard** (USB, Bluetooth, or a phone in desktop mode on a monitor): work as on a PC; the mouse is
-  captured while the game has it.
+  captured while the game has it. With a keyboard plugged in, the on-screen keys step aside (the eye button brings
+  them back); unplugged, they return.
 
-**Settings -> Edit layout** moves the keys around.
+**Settings -> Controls -> Layout**: Edit moves the keys around; Share sends your layout as text (to Discord, a
+message, an issue), and Paste loads one someone shared after you copy it.
+
+## Your worlds, structures and mods
+
+**Game files** on the main menu opens the game's folders in Android's Files app: **Spacebox** holds Worlds,
+Structures (`.sbs` ships and builds) and the game's settings; **Mods** holds Extensions, GameSets, Languages and
+TexturePacks. Copy files in and out there, or from another app's file picker.
 
 ## Privacy
 
-Nothing leaves the phone on its own. The launcher sends no reports or statistics anywhere; its Logs screen has a
-Copy button for pasting into an [issue](https://github.com/olekkut/spacebox-pocket-launcher/issues). Only the game
+Nothing leaves the phone on its own. The launcher sends no reports or statistics anywhere. Logs -> Report opens a
+new [issue](https://github.com/olekkut/spacebox-pocket-launcher/issues) here with the logs copied for you to
+paste; nothing is sent until you post it yourself. Only the game
 goes online, when you play multiplayer. The launcher can offer to download extra GPU drivers from Pocket Foundry's
 [driver catalog](https://github.com/JulioFerrero/pocket-foundry-drivers); it does only when you tap Download.
 

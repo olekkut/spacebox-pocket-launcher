@@ -32,6 +32,11 @@ import app.pocketfoundry.core.stats.StatsSampler
 import app.pocketfoundry.core.stats.batteryTemperature
 import app.pocketfoundry.core.game.Session
 import app.pocketfoundry.ui.controller.GyroLook
+import app.pocketfoundry.ui.controller.TiltRoll
+import app.pocketfoundry.ui.controller.Tool
+import app.pocketfoundry.core.controller.keyboardConnected
+import android.hardware.input.InputManager
+import android.widget.Toast
 import app.pocketfoundry.ui.controller.InputRouter
 import app.pocketfoundry.ui.controller.PointerGestures
 import app.pocketfoundry.core.system.mainHandler
@@ -101,7 +106,7 @@ object GameScreens : Application.ActivityLifecycleCallbacks {
     override fun onActivityStarted(activity: Activity) {
         if (activity !is MainActivity) return
         Session.resume()
-        screens[activity]?.view?.reload()
+        screens[activity]?.reload()
     }
 
     override fun onActivityResumed(activity: Activity) {
@@ -112,7 +117,7 @@ object GameScreens : Application.ActivityLifecycleCallbacks {
         val screen = screens[activity]
         screen?.border?.apply()
         screen?.showOverlay(activity)
-        screen?.gyro?.start()
+        screen?.sensors()
         if (editorRequested) {
             editorRequested = false
             screen?.view?.startEditing()
@@ -151,6 +156,28 @@ private class GameScreen(activity: MainActivity) {
     private val pads = Gamepads(activity, launcher) { view.padInHand = it }
     /** Still while the editor or a launcher panel is up, and in the inventory, where it would drag the cursor about. */
     val gyro = GyroLook(activity) { view.panelOpen || view.windowOpen }
+    private val tilt = TiltRoll(activity, { view.keyOut }) { view.panelOpen || view.windowOpen }
+    private val inputs = activity.getSystemService(InputManager::class.java)
+    private var keyboard = keyboardConnected(activity)
+    /**
+     * A keyboard or mouse plugged in or out mid-game: the screen's keys step aside for a keyboard and come back without
+     * one, and a mouse is captured again (Termux:X11 lets go of it with the last one), so it moves the camera rather
+     * than a pointer the game keeps putting back.
+     */
+    private val devices = object : InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(deviceId: Int) = changed()
+        override fun onInputDeviceRemoved(deviceId: Int) = changed()
+        override fun onInputDeviceChanged(deviceId: Int) = changed()
+        private fun changed() {
+            gestures.cancel()
+            activity.setCapturingEnabled(true)
+            val now = keyboardConnected(activity)
+            if (now == keyboard) return
+            keyboard = now
+            ScreenLog.add(if (now) "keyboard plugged in: the screen's keys step aside" else "keyboard gone: the screen's keys are back")
+            view.keyboardAttached(now)
+        }
+    }
     val border = GameBorder(activity)
 
     init {
@@ -160,12 +187,21 @@ private class GameScreen(activity: MainActivity) {
                                                                   Gravity.TOP or Gravity.START))
         overlay.shown = false
         view.onKeyboard = { activity.lorieView.toggleKeyboardVisible() }
+        view.onSensorTool = { tool -> toggle(activity, tool) }
+        if (keyboard) view.keyboardAttached(true)
+        inputs.registerInputDeviceListener(devices, mainHandler)
+        // Back from another window (a phone on a monitor, or Recents): Termux:X11 captures the mouse again only on a
+        // click, and till then it sent the pointer's place, which spun the camera.
+        activity.lorieView.viewTreeObserver.addOnWindowFocusChangeListener { focused ->
+            if (focused) activity.setCapturingEnabled(true)
+        }
         if (input == Input.KEYS) {
-            val keys = KeyOut { code, down ->
+            val held = HeldLongEnough { code, down ->
                 // A mouse button at the cursor, wherever it is: X takes a button's place from the pointer's.
                 if (KeyNames.isMouse(code)) activity.lorieView.sendMouseEvent(0f, 0f, KeyNames.button(code), down, false)
                 else activity.lorieView.sendKeyEvent(0, code, down)
             }
+            val keys = KeyOut(held::key)
             view.keyOut = keys
             gestures.out = view.gestureOut
             // A window filling the screen: the cursor leaves it as it opens and after each tap, so no tooltip of what
@@ -192,14 +228,49 @@ private class GameScreen(activity: MainActivity) {
         overlay.post(overlay::place)
     }
 
+    /** As Settings has them now: the drawer's keys and Settings both turn them on and off. */
+    fun sensors() {
+        gyro.start()
+        tilt.start(settings.tiltRoll)
+    }
+
+    /** The screen's keys as saved, then out of the way again if a keyboard is in. */
+    fun reload() {
+        view.reload()
+        if (keyboard) view.keyboardAttached(true)
+    }
+
+    /** The drawer's Gyro look and Tilt roll: on or off, kept for the next game, said in a word. */
+    private fun toggle(activity: MainActivity, tool: Tool) {
+        val on = when (tool) {
+            Tool.GYRO -> {
+                val speed = settings.gyroSpeed
+                if (speed > 0) settings.gyroLastSpeed = speed
+                settings.gyroSpeed = if (speed > 0) 0 else settings.gyroLastSpeed.takeIf { it > 0 } ?: 100
+                settings.gyroSpeed > 0
+            }
+            else -> {
+                settings.tiltRoll = !settings.tiltRoll
+                settings.tiltRoll
+            }
+        }
+        sensors()
+        val name = if (tool == Tool.GYRO) "Gyroscope look" else "Tilt to roll"
+        Toast.makeText(activity, "$name ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
+    }
+
     fun pause() {
         gyro.stop()
+        tilt.stop()
         view.releaseAll()
         gestures.cancel()
         pads.release()
     }
 
-    fun close() = pads.close()
+    fun close() {
+        inputs.unregisterInputDeviceListener(devices)
+        pads.close()
+    }
 
     /**
      * Termux:X11 sends keys to X before the window sees them (LorieView.dispatchKeyEventPreIme -> mLorieKeyListener),
@@ -210,6 +281,35 @@ private class GameScreen(activity: MainActivity) {
         val ours = View.OnKeyListener { view, code, event -> look(event) || keys.onKey(view, code, event) }
         activity.mLorieKeyListener = ours
         activity.lorieView.setOnKeyListener(ours)
+    }
+}
+
+/**
+ * A key up no sooner than [MIN_HOLD_MS] after it went down: Spacebox reads its keys once a frame, so a quick tap that
+ * went down and up within one slow frame (a CPU driver's, 50 ms and more) never reached it. A key pressed again while
+ * its up waits goes up first.
+ */
+private class HeldLongEnough(private val send: (code: Int, down: Boolean) -> Unit) {
+    private val downAt = HashMap<Int, Long>()
+    private val waiting = HashMap<Int, Runnable>()
+
+    fun key(code: Int, down: Boolean) {
+        waiting.remove(code)?.let { mainHandler.removeCallbacks(it); send(code, false) }
+        val now = SystemClock.uptimeMillis()
+        if (down) {
+            downAt[code] = now
+            send(code, true)
+            return
+        }
+        val left = (downAt.remove(code) ?: now) + MIN_HOLD_MS - now
+        if (left <= 0) return send(code, false)
+        val up = Runnable { waiting.remove(code); send(code, false) }
+        waiting[code] = up
+        mainHandler.postDelayed(up, left)
+    }
+
+    private companion object {
+        const val MIN_HOLD_MS = 120L
     }
 }
 

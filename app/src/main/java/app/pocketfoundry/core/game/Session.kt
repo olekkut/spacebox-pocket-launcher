@@ -6,9 +6,7 @@ import android.os.SystemClock
 import android.system.OsConstants
 import android.util.Log
 import app.pocketfoundry.core.controller.InputBridge
-import app.pocketfoundry.core.controller.gamepadConnected
 import app.pocketfoundry.core.controller.Input
-import app.pocketfoundry.core.controller.keyboardConnected
 import app.pocketfoundry.core.drivers.DriverCheck
 import app.pocketfoundry.core.drivers.DriverRecords
 import app.pocketfoundry.core.drivers.Drivers
@@ -325,16 +323,9 @@ object Session {
 
     private fun launchGame(context: Context, paths: Paths, driver: String, gameArgs: List<String>) {
         Saves.deleteInterrupted(paths)
-        val controller = gamepadConnected(context)
-        input = when {
-            keyboardConnected(context) && !controller -> Input.KEYBOARD
-            // debug.env's app.keyboard=1: Mouse & keys whatever Settings says.
-            !controller && (Settings(context).controls == Settings.KEYS ||
-                            DebugEnv.read(context, "app")["keyboard"] == "1") -> Input.KEYS
-            else -> Input.PAD
-        }
-        // Spacebox has no gamepad input of the app's kind (SDL's): keyboard and mouse, from a keyboard or the screen.
-        if (input == Input.PAD) input = Input.KEYS
+        // Spacebox plays with keyboard and mouse, from a real keyboard or the screen's keys, both at once: with a
+        // keyboard the screen's keys only step aside (GameScreen), so they come back the moment it's unplugged.
+        input = Input.KEYS
         val testProgram = DebugEnv.read(context, "test")["program"]?.takeIf { it.matches(TOOL_NAME) }
         val testing = testProgram != null
         val command = if (testProgram != null) listOf(paths.program(testProgram).path)
@@ -395,6 +386,9 @@ object Session {
             put("XKB_CONFIG_ROOT", paths.xkb.path)
             put("XLORIE_LIB", paths.xlorie.path)
             put("LORIE_SOCKET", paths.screenSocket.path)
+            // The game's frames for the overlay (FrameCounter): Spacebox's GLFW never reaches the runtime's SDL, which
+            // counts them for Factorio, so the X server counts what reaches it (Termux:X11 patch 0029).
+            put("POCKETFOUNDRY_FRAMES", paths.frames.path)
             // The chosen driver's checkboxes and Options meant for Termux:X11 (Show frames directly).
             putAll(Drivers.xServerEnvironment(context, Drivers.chosen(context)))
             putAll(DetailedLogs.environment(context))

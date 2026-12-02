@@ -46,6 +46,7 @@ import app.pocketfoundry.ui.screens.saves.SavesDialog
 import app.pocketfoundry.ui.screens.saves.whenSaved
 import app.pocketfoundry.ui.screens.saves.whenSavedShort
 import java.io.File
+import app.pocketfoundry.core.saves.GameFilesProvider
 
 /** The main menu, and the newest save's card. While a game runs, it's the pause menu. */
 class HomeScreen(private val launcher: LauncherActivity) {
@@ -56,6 +57,8 @@ class HomeScreen(private val launcher: LauncherActivity) {
     private val mainMenu = button(launcher, "Play") { launcher.play(null) }
     private val settings = button(launcher, "Settings") { launcher.showSettings(true) }
     private val logs = button(launcher, "Logs") { launcher.startActivity(Intent(launcher, LogActivity::class.java)) }
+    /** Worlds, structures (.sbs) and mods, in the Files app (GameFilesProvider). */
+    private val files = button(launcher, "Game files") { GameFilesProvider.open(launcher) }
     private val quit = button(launcher, "Quit", Tone.RED, Arrow.LEFT) { confirmQuit() }
     private val groove = groove(launcher)
     private val footerLeft = label(launcher, "", 15f, weight = 700).capped(2)
@@ -96,7 +99,7 @@ class HomeScreen(private val launcher: LauncherActivity) {
             add(stack(launcher, Frame.DEEP, padding = 8, gap = 4) {
                 for (button in listOf(continueSave, resume)) add(button, height = BUTTON_HEIGHT)
                 add(groove, height = 3)
-                for (button in listOf(mainMenu, settings, logs, report)) add(button, height = 40)
+                for (button in listOf(mainMenu, settings, files, logs, report)) add(button, height = 40)
                 add(recent, height = 0, weight = 1f)
                 inGameGap = spacer()
                 add(quit, WRAP, 40)

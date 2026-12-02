@@ -11,16 +11,12 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
-import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.StyleSpan
 import android.util.Log
-import android.view.Gravity
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -38,7 +34,6 @@ import app.pocketfoundry.core.drivers.SpeedTest
 import app.pocketfoundry.core.game.GameEnding
 import app.pocketfoundry.core.game.Session
 import app.pocketfoundry.core.logs.Phone
-import app.pocketfoundry.core.logs.Reports
 import app.pocketfoundry.core.logs.ScreenLog
 import app.pocketfoundry.core.runtime.Runtime
 import app.pocketfoundry.core.system.REPOSITORY
@@ -48,6 +43,7 @@ import app.pocketfoundry.ui.kit.link
 import app.pocketfoundry.ui.kit.scaleUi
 import app.pocketfoundry.ui.kit.DialogHost
 import app.pocketfoundry.ui.kit.Tone
+import app.pocketfoundry.ui.kit.Arrow
 import app.pocketfoundry.ui.kit.button
 import app.pocketfoundry.ui.kit.label
 import app.pocketfoundry.ui.kit.FButton
@@ -96,7 +92,7 @@ class LogActivity : Activity() {
         val copy = FButton(this, "Copy", size = 15f).apply { minWidth = dpi(110) }
         val copied = Runnable { copy.text = "Copy" }
         copy.setOnClickListener {
-            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Pocket Foundry logs", shown))
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Pocket Launcher logs", shown))
             toLogcat(shown)
             copy.text = "Copied"
             mainHandler.removeCallbacks(copied)
@@ -140,72 +136,20 @@ class LogActivity : Activity() {
     private val host by lazy { DialogHost(this) {} }
 
     /**
-     * What happened, in the player's words, and the Logs as a file, sent to Pocket Foundry's Acrarium (Reports) when
-     * they tap Send, or the GitHub form instead. Nothing goes anywhere before that tap.
+     * A new issue on Pocket Launcher's GitHub, with the Logs on the clipboard to paste into it. The app itself sends
+     * nothing anywhere: the player reads the form in the browser and decides whether to post it.
      */
     private fun report() {
         load()
-        val what = field("What happened, in a few words", lines = 3).apply { setText(lastGame.orEmpty()) }
-        val contact = field("Email or GitHub name, if you'd like an answer (optional)", lines = 1)
-        val status = label(this, "", 13f, Factorio.MUTED)
-        val github = button(this, "GitHub") {
+        val open = button(this, "Open GitHub", Tone.GREEN, Arrow.RIGHT) {
             host.close()
             reportOnGitHub()
         }
-        lateinit var send: FButton
-        send = button(this, "Send", Tone.GREEN) {
-            send.isEnabled = false
-            status.text = "Sending…"
-            val played = ScreenLog.driver ?: Drivers.chosen(this)
-            val driver = Drivers.find(this, played)?.name ?: played
-            val gpu = Gpu.name ?: "GPU unknown"
-            val ending = lastGame
-            val head = phone
-            val comment = what.text.toString().trim()
-            val reply = contact.text.toString().trim()
-            thread {
-                val sent = runCatching { Reports.send(this, driver, gpu, ending, comment, reply, head + whole()) }
-                mainHandler.post {
-                    sent.onSuccess { id ->
-                        host.close()
-                        host.show("Report sent", 420, "Close") {
-                            add(label(context, "It's number ${id.take(8)}. If you also open an issue on GitHub, " +
-                                               "mention it there.", 15f))
-                        }
-                    }.onFailure {
-                        status.text = "Couldn't send it: ${it.message}. Check the connection and try again."
-                        send.isEnabled = true
-                    }
-                }
-            }
+        host.show("Report it", 480, "Cancel", open) {
+            add(label(context, "Opens a new issue on Pocket Launcher's GitHub ($REPOSITORY) with your phone filled " +
+                               "in, and copies these logs for you to paste into it. Nothing is sent until you post " +
+                               "the issue yourself.", 14f))
         }
-        host.show("Send a report", 480, "Cancel", github, send) {
-            add(label(context, "Sends these logs, whole, and what you write here to Pocket Foundry's developer. " +
-                               "Nothing is sent until you tap Send.", 14f))
-            add(link(context, "Privacy", Reports.PRIVACY))
-            add(stack(context, Frame.DEEP) { add(what) })
-            add(stack(context, Frame.DEEP) { add(contact) })
-            add(status)
-        }
-    }
-
-    private fun field(hint: String, lines: Int) = EditText(this).apply {
-        this.hint = hint
-        textSize = 14f
-        setTextColor(Factorio.TEXT)
-        setHintTextColor(0xFF8A8580.toInt())
-        background = null
-        pad(horizontal = 8, vertical = 6)
-        if (lines > 1) {
-            minLines = lines
-            gravity = Gravity.TOP or Gravity.START
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-        } else {
-            isSingleLine = true
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        }
-        imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
     }
 
     /**
@@ -214,7 +158,7 @@ class LogActivity : Activity() {
      */
     private fun reportOnGitHub() {
         load()
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Pocket Foundry logs", shown))
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Pocket Launcher logs", shown))
         val phone = Phone.label
         val what = lastGame
         val url = Uri.parse("https://github.com/$REPOSITORY/issues/new").buildUpon()
@@ -248,7 +192,7 @@ class LogActivity : Activity() {
         val played = ScreenLog.driver ?: Drivers.chosen(this)
         val driver = Drivers.find(this, played)?.let { "${it.name} (${Drivers.version(this, it)})" }
         val facts = listOfNotNull(Phone.label, "Android ${Build.VERSION.RELEASE}",
-                                  Gpu.renderer ?: "GPU unknown", driver, "Pocket Foundry ${appVersion()}")
+                                  Gpu.renderer ?: "GPU unknown", driver, "Pocket Launcher ${appVersion()}")
         val pads = gamepads(this).joinToString(", ") { it.name + if (it.isExternal) "" else " (built in)" }
         val options = DriverRecords.options(this, played)
         // Every driver checked here, the one the logs are about first: the setup may have passed others over.

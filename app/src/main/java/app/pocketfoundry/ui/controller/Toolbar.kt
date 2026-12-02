@@ -6,7 +6,8 @@ import android.graphics.RectF
 import app.pocketfoundry.ui.kit.GuiSheet
 import kotlin.math.roundToInt
 
-enum class Tool { ADJUST, KEYBOARD, HIDE, SHOW, ADD, REMOVE, SMALLER, BIGGER, OPACITY, OPTIONS, TOUCH, RESET, DONE }
+/** GYRO and TILT turn the gyroscope's look and tilt to roll on and off: keys in Mouse & keys' drawer, not on the bar. */
+enum class Tool { ADJUST, KEYBOARD, HIDE, SHOW, ADD, REMOVE, SMALLER, BIGGER, OPACITY, OPTIONS, TOUCH, RESET, DONE, GYRO, TILT }
 
 class Toolbar(private val layout: PadLayout, private val painter: PadPainter) {
     private val held = arrayOfNulls<Tool>(ControllerView.POINTER_IDS)
@@ -80,6 +81,7 @@ class Toolbar(private val layout: PadLayout, private val painter: PadPainter) {
 
     private fun drawIcon(canvas: Canvas, tool: Tool, x: Float, y: Float, s: Float) {
         when (tool) {
+            Tool.GYRO, Tool.TILT -> {}
             Tool.ADJUST, Tool.OPTIONS -> {
                 for (i in ADJUST_KNOBS.indices) {
                     val ly = y + (i - 1) * s * 0.75f

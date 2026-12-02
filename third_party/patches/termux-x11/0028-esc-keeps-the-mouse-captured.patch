@@ -1,0 +1,16 @@
+Pocket Launcher: Esc no longer lets go of a captured mouse. A game opens its menu with Esc; the mouse
+let go there sent the pointer's place instead of its motion once the game took it back, which spun the camera.
+
+--- a/lorie/src/main/java/com/termux/x11/input/InputEventSender.java
++++ b/lorie/src/main/java/com/termux/x11/input/InputEventSender.java
+@@ -306,8 +306,8 @@ public final class InputEventSender {
+         else
+             mPressedKeys.remove(keyCode);
+ 
+-        if (keyCode == KEYCODE_ESCAPE && !pressed && e.hasNoModifiers())
+-            mActivity.setCapturingEnabled(false);
++        // Esc keeps the mouse captured: a game opens its menu with it, and a mouse let go there sent the pointer's
++        // place instead of its motion once the game took it back, which spun the camera.
+ 
+         // We try to send all other key codes to the host directly.
+         return mInjector.sendKeyEvent(scancode, keyCode, pressed);
