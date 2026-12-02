@@ -6,6 +6,14 @@ itself, on its GPU: no emulation, no streaming, no game files in the app.
 An unofficial, fan-made launcher, built from [Pocket Foundry](https://github.com/JulioFerrero/pocket-foundry) by
 JulioFerrero, which does the same for Factorio.
 
+| | |
+|---|---|
+| ![Importing the Linux arm64 zip](docs/screenshots/1-importing.webp) | ![Getting ready: checking the phone's Vulkan driver](docs/screenshots/2-getting-ready.webp) |
+| ![Playing on a Pixel 8 Pro, about 90 FPS in-world](docs/screenshots/3-playing.webp) | ![Paused, connected to a multiplayer server](docs/screenshots/6-paused.webp) |
+| ![Editing the on-screen keys in game](docs/screenshots/4-editing-keys.webp) | ![Adding a key from the full keyboard](docs/screenshots/5-new-key.webp) |
+
+*Pixel 8 Pro, Spacebox 0.1.6. The game's screens show Spacebox by PasterLak.*
+
 ## Getting started
 
 1. Install the APK from [Releases](https://github.com/olekkut/spacebox-pocket-launcher/releases/latest). Android
