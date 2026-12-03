@@ -5,6 +5,9 @@
 **Play your own copy of Spacebox on an Android phone.** The game's official Linux arm64 build runs on the phone
 itself, on its GPU: no emulation, no streaming, no game files in the app.
 
+**Website:** https://olekkut.github.io/spacebox-pocket-launcher-site/, with a [layout editor](https://olekkut.github.io/spacebox-pocket-launcher-site/layout/)
+for the on-screen keys.
+
 An unofficial, fan-made launcher, built from [Pocket Foundry](https://github.com/JulioFerrero/pocket-foundry) by
 JulioFerrero, which does the same for Factorio.
 
