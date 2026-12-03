@@ -41,12 +41,15 @@ object Drivers {
 
     /**
      * The catalog's drivers, then those installed that it doesn't list (gone from it, or the app's own), then the
-     * app's own not installed yet: without a catalog, all there is.
+     * app's own not installed yet: without a catalog, all there is. Not MobileGlues (the phone's OpenGL ES): it plugs
+     * in through SDL, and Spacebox opens its window through GLFW's GLX, so the game never reaches it and stops with
+     * "Failed to find a suitable GLXFBConfig" (a Pixel 8, a moto g54). Not offered, not suggested, not chosen.
      */
     private fun listed(context: Context): List<Catalog.Entry> {
         val catalog = Catalog.get(context).drivers
         val rest = DriverImport.downloaded(Paths(context)) + BundledDrivers.entries(context)
-        return catalog + rest.filter { entry -> catalog.none { it.id == entry.id } }.distinctBy { it.id }
+        return (catalog + rest.filter { entry -> catalog.none { it.id == entry.id } }.distinctBy { it.id })
+            .filter { it.kind != Catalog.Kind.GLES }
     }
 
     private fun app() = listOf(
@@ -163,10 +166,7 @@ object Drivers {
             .filter { !it.testing && (online || DriverImport.downloaded(paths, it.id) != null ||
                                       BundledDrivers.find(context, it.id) != null) }
             .sortedBy { it.priority }
-        // Spacebox opens its window through GLFW's GLX, which MobileGlues (the phone's OpenGL ES) can't give it: on a
-        // Pixel 8 it failed with "Failed to find a suitable GLXFBConfig". Those drivers aren't in its line.
-        val forSpacebox = listed.filter { it.kind != Catalog.Kind.GLES }
-        return forSpacebox.filter { Catalog.fits(it, Gpu.name, Catalog.android) }.map { it.id } to emptyList()
+        return listed.filter { Catalog.fits(it, Gpu.name, Catalog.android) }.map { it.id } to emptyList()
     }
 
     /**
