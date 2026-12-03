@@ -278,6 +278,8 @@ class LauncherActivity : Activity() {
         startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
+            // Android's picker opens on Recent files, empty on a phone that never picked one (#97).
+            putExtra(DocumentsContract.EXTRA_INITIAL_URI, DOWNLOADS)
             if (mimeTypes.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toTypedArray())
             if (multiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }, requestCode)
@@ -582,5 +584,6 @@ class LauncherActivity : Activity() {
         var checked = false
         /** The start screen's steps ran: once per launch. */
         var started = false
+        val DOWNLOADS: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
     }
 }
