@@ -1,5 +1,7 @@
 # Pocket Launcher for Spacebox
 
+<img src="art/logo/logo-pixel.svg" alt="" width="96" height="96">
+
 **Play your own copy of Spacebox on an Android phone.** The game's official Linux arm64 build runs on the phone
 itself, on its GPU: no emulation, no streaming, no game files in the app.
 
