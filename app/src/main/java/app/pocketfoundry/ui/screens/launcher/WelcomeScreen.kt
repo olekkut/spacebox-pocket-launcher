@@ -32,6 +32,9 @@ import app.pocketfoundry.ui.kit.spacer
 import app.pocketfoundry.ui.kit.stack
 import app.pocketfoundry.ui.screens.drivers.DriverDialog
 
+/** PasterLak's page for Spacebox, where its Linux arm64 build is downloaded. */
+const val SPACEBOX_PAGE = "https://pasterlak.itch.io/spacebox"
+
 /**
  * Before the game is imported: what to import and where to get it. Driver and Logs are here too, to try the phone's
  * drivers (Check) before there's a game.
@@ -46,6 +49,7 @@ class WelcomeScreen(private val launcher: LauncherActivity) {
             add(label(launcher, "Your own Spacebox, running on this phone.", 17f, weight = 600))
             add(label(launcher, "Import its Linux arm64 release zip (Spacebox_v…_linux_arm64.zip), 0.1.6 or later.",
                       14f, Factorio.MUTED))
+            add(link(launcher, "Get Spacebox on itch.io", SPACEBOX_PAGE))
             add(gpuNote)
             add(error)
         })
