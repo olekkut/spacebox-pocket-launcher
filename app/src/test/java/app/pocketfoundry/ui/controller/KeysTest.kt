@@ -287,6 +287,25 @@ class KeysTest {
         assertTrue(controls.filter { it.id != "LB" }.all { it.shown })
     }
 
+    @Test fun `reading a layout again leaves one of each own key, and what it no longer changes back at its default`() {
+        val controls = Keys.controls(KeySets.GAME).toMutableList()
+        val moved = JSONObject("""{"own":[{"id":"k1","codes":[${KeyEvent.KEYCODE_G}]}],"controls":{"space":[0.7,0.6,1.2]}}""")
+        LayoutJson.read(moved, controls)()
+        LayoutJson.read(moved, controls)()
+        assertEquals(1, controls.count { it.own })
+        LayoutJson.read(JSONObject("""{"own":[{"id":"k1","codes":[${KeyEvent.KEYCODE_G}]}]}"""), controls)()
+        val e = controls.first { it.id == "space" }
+        assertEquals(e.defaultX, e.x, 0f)
+        assertEquals(1f, e.scale, 0f)
+    }
+
+    @Test fun `a layout saved with its own keys stacked loads each of them once`() {
+        val controls = Keys.controls(KeySets.GAME).toMutableList()
+        val stacked = JSONObject("""{"own":[{"id":"k1","codes":[${KeyEvent.KEYCODE_G}]},{"id":"k1","codes":[${KeyEvent.KEYCODE_G}]}]}""")
+        LayoutJson.read(stacked, controls)()
+        assertEquals(1, controls.count { it.own })
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `a broken place is refused before anything changes`() {
         LayoutJson.read(JSONObject("""{"controls":{"q":[0.1,0.2]}}"""), Keys.controls(KeySets.GAME).toMutableList())

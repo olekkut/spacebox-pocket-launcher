@@ -296,10 +296,13 @@ class PadLayout(private val context: Context, val keysMode: Boolean = false) {
                 val reads = lists.map { (key, controls) -> each.optJSONObject(key)?.let { LayoutJson.read(it, controls) } }
                 val gestureRead = gestures.read(json.optJSONObject("gestures"))
                 ({
+                    for (gone in ownTitles.keys - titles.keys) sets.remove(gone)
+                    ownTitles.clear()
                     for ((key, title) in titles) {
                         ownTitles[key] = title
                         sets[key] = lists.getValue(key)
                     }
+                    if (set !in sets) set = KeySets.GAME
                     reads.forEach { it?.invoke() }
                     gestureRead()
                 })
@@ -311,6 +314,8 @@ class PadLayout(private val context: Context, val keysMode: Boolean = false) {
             apply()
         } catch (e: Exception) {
             Log.w(TAG, "The saved controller layout is unreadable: $saved", e)
+            // The next Hide, Show or Done saves the defaults over it.
+            prefs.edit().putString("${if (keysMode) KEYS_KEY else LAYOUT_KEY}-unreadable", saved).apply()
         }
         refreshShown()
     }
