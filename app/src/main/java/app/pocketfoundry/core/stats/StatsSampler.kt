@@ -80,7 +80,7 @@ class StatsSampler(
                 Stat.CPU -> cpu.add(pid?.let { readStat(it) }, nowNs)
                 Stat.CORES -> loads?.maxOrNull()
                 Stat.CLOCK -> clocks?.maxOrNull()?.takeIf { it > 0 }?.let { it / 1e6f }
-                Stat.RAM -> status["VmRSS"]?.let { it / 1024f }
+                Stat.RAM -> MemoryWatch.inUseKb(status)?.let { it / 1024f }
                 Stat.GPU -> if (pid != null) gpuLoad?.read() else null
                 Stat.TEMP -> lastTemperature
             }

@@ -52,6 +52,12 @@ class MemoryWatch private constructor() {
                 ", phone free ${freeKb / 1024} MB" +
                 (swapFreeKb?.let { ", swap free ${it / 1024} MB" } ?: "")
 
+        /**
+         * What the game uses, in kB: what it holds plus what Android swapped out of it. RSS alone reads less as a
+         * game uses more, once Android swaps out what it loaded and left alone.
+         */
+        internal fun inUseKb(status: Map<String, Long>): Long? = status["VmRSS"]?.let { it + (status["VmSwap"] ?: 0) }
+
         /** A /proc file's "Key:   123 kB" lines, in kB. */
         internal fun read(file: File): Map<String, Long> = runCatching {
             file.readLines().mapNotNull { line ->
