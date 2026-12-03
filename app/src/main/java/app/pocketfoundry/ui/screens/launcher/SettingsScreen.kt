@@ -212,7 +212,7 @@ class SettingsScreen(private val launcher: LauncherActivity) {
 
     // Fast start keeps Factorio's sprite atlas, and results are never sent from this fork (Reports): neither is here.
     private fun otherPage() = page(
-        setting(label(launcher, "", 15f).apply { text = withNote("Fast CPU", "warmer, more battery", Factorio.FAINT) },
+        setting(label(launcher, "", 15f).apply { text = withNote("Keep fast cores awake", "warmer, more battery", Factorio.FAINT) },
                 checkBox(launcher, settings.fastCpu) { settings.fastCpu = it }, controlHeight = CONTROL_HEIGHT),
         checkSetting("Detailed logs", settings.detailedLogs) { settings.detailedLogs = it },
         setting(driverDownloadsLabel, driverDownloads, controlHeight = CONTROL_HEIGHT))

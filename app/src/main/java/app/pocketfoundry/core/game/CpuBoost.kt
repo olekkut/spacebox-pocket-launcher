@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
  * 58. Loops on two of the four fast cores gave 29 FPS; Factorio's threads at a higher priority, or kept on the fast
  * cores, changed nothing.
  *
- * Only while the game screen is shown and Fast CPU is on, and not while the phone reports heat (thermal status
+ * Only while the game screen is shown and Keep fast cores awake is on, and not while the phone reports heat (thermal status
  * moderate or worse), saves battery or boosts the game itself: on MediaTek phones our SDL tells their booster, FPSGO,
  * about the game's frames, which on the 12T gave 57-59 FPS with the fast cores at 1.9 GHz. [Need] decides from the
  * frame rate.

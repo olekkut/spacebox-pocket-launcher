@@ -2,7 +2,6 @@ package app.pocketfoundry.core.system
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
 import app.pocketfoundry.core.stats.Stat
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -75,11 +74,12 @@ class Settings(context: Context) {
      */
     var fastStart by prefs.bool("fastStart", true)
     /**
-     * The fast cores kept busy while the game falls behind its frame rate (CpuBoost). On by default only on MediaTek
-     * phones, where it took a Xiaomi 12T's heavy map from 18 to 54 FPS: on a POCO F3's Snapdragon it made the frame rate
-     * lower and jumpy (#92).
+     * The fast cores kept busy while the game falls behind its frame rate (CpuBoost). On a Xiaomi 12T's MediaTek it took
+     * a heavy map from 18 to 54 FPS; on a POCO F3's Snapdragon it made the frame rate lower and jumpy (#92); on a Redmi
+     * Note 10 Pro, whose only two fast cores MIUI also gives its compositor, loading fell to 3 FPS (#106). It was on by
+     * default on MediaTek before: a new key starts everyone with it off (from Pocket Foundry 0.9.6).
      */
-    var fastCpu by prefs.bool("fastCpu", MEDIATEK)
+    var fastCpu by prefs.bool("fastCpuOptIn", false)
     /** The catalog's drivers marked testing, in Settings -> Driver: a long press on its title turns them on and off. */
     var testDrivers by prefs.bool("testDrivers", false)
     /** Factorio's extra effects off (smoke, clouds, decoratives, shadows, terrain effects…): fewer pixels to draw. */
@@ -158,16 +158,6 @@ class Settings(context: Context) {
 
         /** The app's own prefs file, which other features keep their own keys in too (DriverRecords). */
         fun prefs(context: Context): SharedPreferences = context.getSharedPreferences("pocketfoundry", Context.MODE_PRIVATE)
-
-        private val MEDIATEK by lazy {
-            val maker = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MANUFACTURER else null
-            mediaTek(Build.VERSION.SDK_INT, maker, Build.HARDWARE)
-        }
-
-        /** Android 12 and later name the chip's maker ("Mediatek"); before, MediaTek's hardware name is its chip's. */
-        internal fun mediaTek(sdk: Int, maker: String?, hardware: String?) =
-            if (sdk >= Build.VERSION_CODES.S) maker.equals("Mediatek", ignoreCase = true)
-            else hardware?.startsWith("mt", ignoreCase = true) == true
 
         private const val SPRITE_QUALITY = "spriteQuality"
         private const val LIGHT_GRAPHICS = "lightGraphics"
