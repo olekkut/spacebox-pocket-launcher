@@ -133,7 +133,7 @@ object DriverImport {
             val needed = Elf.neededLibraries(library)
             if ("libc.so.6" !in needed) throw IOException("That driver is built for Android, not Linux: it can't load here")
             val missing = needed.filter { need -> !File(paths.lib, need).exists() && libraries.none { it.name == need } }
-            if (missing.isNotEmpty()) throw IOException("That driver needs ${missing.joinToString()}, which Pocket Foundry doesn't have")
+            if (missing.isNotEmpty()) throw IOException("That driver needs ${missing.joinToString()}, which Pocket Launcher doesn't have")
             val kind = KIND_NAMES[KIND_PATTERN.find(named ?: library.name)?.groupValues?.get(1)] ?: "Vulkan"
             val version = mesaVersion(library) ?: "unknown"
             val id = driverId(kind, version, library.sha256())

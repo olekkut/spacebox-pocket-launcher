@@ -37,6 +37,7 @@ import app.pocketfoundry.core.logs.Phone
 import app.pocketfoundry.core.logs.ScreenLog
 import app.pocketfoundry.core.runtime.Runtime
 import app.pocketfoundry.core.system.REPOSITORY
+import app.pocketfoundry.core.system.BuildInfo
 import app.pocketfoundry.core.system.appVersion
 import app.pocketfoundry.core.system.mainHandler
 import app.pocketfoundry.ui.kit.link
@@ -192,7 +193,7 @@ class LogActivity : Activity() {
         val played = ScreenLog.driver ?: Drivers.chosen(this)
         val driver = Drivers.find(this, played)?.let { "${it.name} (${Drivers.version(this, it)})" }
         val facts = listOfNotNull(Phone.label, "Android ${Build.VERSION.RELEASE}",
-                                  Gpu.renderer ?: "GPU unknown", driver, "Pocket Launcher ${appVersion()}")
+                                  Gpu.renderer ?: "GPU unknown", driver, BuildInfo.summary(appVersion()))
         val pads = gamepads(this).joinToString(", ") { it.name + if (it.isExternal) "" else " (built in)" }
         val options = DriverRecords.options(this, played)
         // Every driver checked here, the one the logs are about first: the setup may have passed others over.

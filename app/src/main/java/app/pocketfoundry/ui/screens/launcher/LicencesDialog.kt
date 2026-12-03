@@ -46,7 +46,7 @@ class LicencesDialog(private val launcher: LauncherActivity) {
 
     private fun documents(): List<Document> {
         val assets = launcher.assets
-        val own = listOf("NOTICE.txt" to "This app", "GPL-3.0.txt" to "GPL-3.0", "Apache-2.0.txt" to "Apache-2.0",
+        val own = listOf("NOTICE.txt" to "About and credits", "GPL-3.0.txt" to "GPL-3.0", "Apache-2.0.txt" to "Apache-2.0",
                          "OFL-1.1-TitilliumWeb.txt" to "OFL-1.1 (Titillium Web)").map { (file, name) ->
             Document(name) { assets.open("licenses/$file").bufferedReader().use { it.readText() } }
         }

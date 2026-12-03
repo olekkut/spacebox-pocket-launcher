@@ -47,6 +47,14 @@ import app.pocketfoundry.ui.screens.saves.whenSaved
 import app.pocketfoundry.ui.screens.saves.whenSavedShort
 import java.io.File
 import app.pocketfoundry.core.saves.GameFilesProvider
+import app.pocketfoundry.core.system.BuildInfo
+import app.pocketfoundry.core.system.appVersion
+import app.pocketfoundry.ui.kit.PixelHeart
+import app.pocketfoundry.ui.kit.link
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.TextView
+import android.widget.Toast
 
 /** The main menu, and the newest save's card. While a game runs, it's the pause menu. */
 class HomeScreen(private val launcher: LauncherActivity) {
@@ -107,7 +115,46 @@ class HomeScreen(private val launcher: LauncherActivity) {
             add(footer)
         }, 288, MATCH, start = 24, top = 16, bottom = 16)
         add(card.view, 256, WRAP, Gravity.END or Gravity.BOTTOM, end = 24, bottom = 16)
+        add(brand(), WRAP, WRAP, Gravity.END or Gravity.TOP, end = 24, top = 16)
     }
+
+    /**
+     * Which build this is and who made it, as the project's other tools put it: "Target: Spacebox 0.1.6 | Epoch 0
+     * Alpha dev-nightly-build", the launcher's version and commit, and "Made with ♥ by olekkut". A tap on the first
+     * two lines copies them, for a bug report.
+     */
+    private fun brand(): View {
+        val version = launcher.appVersion()
+        fun line(text: String, color: Int = Factorio.MUTED) = label(launcher, text, 12f, color, 600).apply { shadowed() }
+        val build = column(launcher, gap = 2) {
+            gravity = Gravity.END
+            add(row(launcher) {
+                add(line(BuildInfo.target, Factorio.TEXT))
+                add(line("  |  ", Factorio.FAINT))
+                add(line(BuildInfo.epoch, if (BuildInfo.dev) Factorio.HEADING else Factorio.TEXT))
+            }, WRAP)
+            add(line(BuildInfo.launcher(version), Factorio.FAINT), WRAP)
+            setOnClickListener {
+                val clip = launcher.getSystemService(ClipboardManager::class.java)
+                clip.setPrimaryClip(ClipData.newPlainText("Pocket Launcher build", BuildInfo.summary(version)))
+                Toast.makeText(launcher, "Build info copied", Toast.LENGTH_SHORT).show()
+            }
+        }
+        val credit = row(launcher) {
+            add(line("Made with "))
+            add(ImageView(launcher).apply { setImageDrawable(PixelHeart()) }, 14, 12)
+            add(line(" by "))
+            add(link(launcher, BuildInfo.AUTHOR, BuildInfo.AUTHOR_URL, 12f).apply { shadowed() })
+        }
+        return column(launcher, gap = 4) {
+            gravity = Gravity.END
+            add(build, WRAP)
+            add(credit, WRAP)
+        }
+    }
+
+    /** Readable over the backdrop's stars. */
+    private fun TextView.shadowed() = setShadowLayer(4f, 0f, 1f, Color.BLACK)
 
     /** [busy] stands in for the title while a game starts. [error] is why the last start or import failed. */
     fun update(busy: String?, error: String?) {

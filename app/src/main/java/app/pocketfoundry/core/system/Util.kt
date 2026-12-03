@@ -34,7 +34,7 @@ val Context.isDebuggable get() = applicationInfo.flags and ApplicationInfo.FLAG_
 const val REPOSITORY = "olekkut/spacebox-pocket-launcher"
 const val GITHUB = "https://github.com/$REPOSITORY"
 const val WEBSITE = GITHUB
-/** Pocket Foundry, the project this launcher is built from (the credit in Settings). */
+/** Pocket Foundry, the project this launcher is built from (the credits, Licences: About and credits). */
 const val UPSTREAM = "https://github.com/JulioFerrero/pocket-foundry"
 
 private const val STOCK = 0xa5013371.toInt()

@@ -8,6 +8,7 @@ import app.pocketfoundry.core.game.Benchmark
 import app.pocketfoundry.core.game.GameImport
 import app.pocketfoundry.core.logs.Phone
 import app.pocketfoundry.core.system.CpuClocks
+import app.pocketfoundry.core.system.BuildInfo
 import app.pocketfoundry.core.system.appVersion
 import app.pocketfoundry.core.system.background
 import app.pocketfoundry.core.system.mainHandler
@@ -100,7 +101,7 @@ class BenchmarkDialog(private val launcher: LauncherActivity) {
                           r.save, r.ups, Benchmark.RUNS, Benchmark.TICKS),
             "${Phone.label}, Android ${Build.VERSION.RELEASE}",
             GameImport.installedVersion(launcher)?.let { "Factorio $it" },
-            "Pocket Foundry ${launcher.appVersion()}",
+            BuildInfo.summary(launcher.appVersion()),
             held.ifEmpty { null },
         ).joinToString(" · ")
     }

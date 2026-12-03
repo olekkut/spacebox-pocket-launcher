@@ -18,7 +18,8 @@ import app.pocketfoundry.core.game.Session
 import app.pocketfoundry.core.logs.GameResults
 import app.pocketfoundry.core.logs.Reports
 import app.pocketfoundry.core.saves.GameFilesProvider
-import app.pocketfoundry.core.system.UPSTREAM
+import app.pocketfoundry.core.system.BuildInfo
+import app.pocketfoundry.core.system.GITHUB
 import app.pocketfoundry.core.system.Paths
 import app.pocketfoundry.core.runtime.Runtime
 import app.pocketfoundry.core.system.ResolutionScale
@@ -135,11 +136,10 @@ class SettingsScreen(private val launcher: LauncherActivity) {
     }
     // Up by the title, out of the bar below: on a narrow phone the bar has no room for it.
     private val credit = row(launcher) {
-        add(label(launcher, "${launcher.appVersion()} · GPL-3.0 · from ", 13f, Factorio.FAINT))
-        add(link(launcher, "Pocket Foundry", UPSTREAM, 13f))
-        add(label(launcher, " · ", 13f, Factorio.FAINT))
-        // Looks like the link beside it, opens the dialog instead of a page.
-        add(link(launcher, "Licences", UPSTREAM, 13f).apply { setOnClickListener { LicencesDialog(launcher).show() } })
+        add(label(launcher, "${BuildInfo.plain(launcher.appVersion())} alpha · GPL-3.0 · ", 13f, Factorio.FAINT))
+        // Looks like a link, opens the dialog instead of a page: the credits (PasterLak's game, Pocket Foundry) are its
+        // first page.
+        add(link(launcher, "Licences & credits", GITHUB, 13f).apply { setOnClickListener { LicencesDialog(launcher).show() } })
     }
     private val importAgain = button(launcher, "Import game", size = 15f, onClick = launcher::pickGame)
     // Its name where the dropdowns beside it have theirs.
